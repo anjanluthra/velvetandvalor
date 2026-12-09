@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-order" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-ship" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -112,7 +112,55 @@
       </div>
     </section>
 
-    <!-- ─────────── ENQUIRY FORM ─────────── -->
+    <!-- ─────────── FRAMED & DELIVERED — the done-for-you service ─────────── -->
+    <section id="pc-framed" class="pc-intro pc-framed" aria-labelledby="pc-framed-heading">
+      <div class="pc-intro-inner">
+        <p class="pc-eyebrow pc-eyebrow-centered">Framed &amp; Delivered</p>
+        <h2 id="pc-framed-heading" class="pc-intro-title">
+          Ready to hang. <em>Nothing left to do.</em>
+        </h2>
+        <p class="pc-intro-body">
+          Prefer it framed? We frame your commission in the studio and deliver it by private
+          courier, packed and insured, ready to go on the wall. A framed piece is large and heavy,
+          so the frame and courier are quoted for your size and address. Order your print online
+          as usual and choose a frame finish; we'll email your framing quote within 48 hours.
+        </p>
+        <div class="pc-framed-finishes">
+          <figure class="pc-framed-finish">
+            <span class="pc-framed-sample pc-frame-blackgold" aria-hidden="true"></span>
+            <figcaption>Black &amp; Gold</figcaption>
+          </figure>
+          <figure class="pc-framed-finish">
+            <span class="pc-framed-sample pc-frame-ivory" aria-hidden="true"></span>
+            <figcaption>Ivory</figcaption>
+          </figure>
+        </div>
+        <div class="pc-intro-details">
+          <div class="pc-detail">
+            <span class="pc-detail-label">Frames</span>
+            <span class="pc-detail-value">Black &amp; Gold · Ivory</span>
+          </div>
+          <div class="pc-detail">
+            <span class="pc-detail-label">Delivery</span>
+            <span class="pc-detail-value">Private courier</span>
+          </div>
+          <div class="pc-detail">
+            <span class="pc-detail-label">Arrives</span>
+            <span class="pc-detail-value">Ready to hang</span>
+          </div>
+          <div class="pc-detail">
+            <span class="pc-detail-label">Pricing</span>
+            <span class="pc-detail-value">Quoted to you</span>
+          </div>
+        </div>
+        <p class="pc-framed-cta">
+          <a href="#pc-enquire" class="pc-success-link">Order with framing</a>
+          <a href="mailto:info@velvet-valor.com?subject=Framed%20commission%20quote" class="pc-framed-ask">Ask about framing first</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ─────────── ORDER FORM ─────────── -->
     <section id="pc-enquire" class="pc-enquiry" aria-labelledby="pc-enquiry-heading">
       <div class="pc-enquiry-inner">
 
@@ -158,28 +206,6 @@
             <input type="hidden" id="pc-colours" name="colours" value="" />
           </div>
 
-          <!-- Frame choice -->
-          <div class="pc-field">
-            <span class="pc-label">Frame Finish <span class="pc-optional">(optional)</span></span>
-            <p class="pc-help">Framing is extra and discussed separately. Choose a finish if you already have one in mind.</p>
-            <div class="pc-choice-row" role="radiogroup" aria-label="Frame finish">
-              <label class="pc-choice">
-                <input type="radio" name="frame" value="Ivory" />
-                <span class="pc-choice-card">
-                  <span class="pc-choice-swatch pc-frame-ivory" aria-hidden="true"></span>
-                  <span class="pc-choice-label">Ivory</span>
-                </span>
-              </label>
-              <label class="pc-choice">
-                <input type="radio" name="frame" value="Midnight Blue/Black" />
-                <span class="pc-choice-card">
-                  <span class="pc-choice-swatch pc-frame-midnight" aria-hidden="true"></span>
-                  <span class="pc-choice-label">Midnight Blue / Black</span>
-                </span>
-              </label>
-            </div>
-          </div>
-
           <!-- Size choice -->
           <div class="pc-field">
             <span class="pc-label">Size <span class="pc-req">*</span></span>
@@ -212,7 +238,65 @@
                 </span>
               </label>
             </div>
-            <p class="pc-help pc-size-note">Prices in USD, on fine art paper. Shipping is extra; framing is quoted separately.</p>
+            <p class="pc-help pc-size-note">Prices in USD, printed on fine art paper. Shipping is extra (see the estimate below).</p>
+          </div>
+
+          <!-- Framing: print only, or the framed done-for-you service (quoted separately) -->
+          <div class="pc-field">
+            <span class="pc-label">Framing</span>
+            <p class="pc-help">Framed pieces arrive ready to hang by private courier. You pay for the print now and we email a quote for the frame and delivery. <a href="#pc-framed">How framing works</a></p>
+            <div class="pc-choice-row pc-choice-row-frames" role="radiogroup" aria-label="Framing">
+              <label class="pc-choice">
+                <input type="radio" name="frame" value="" checked />
+                <span class="pc-choice-card">
+                  <span class="pc-choice-swatch pc-frame-none" aria-hidden="true"></span>
+                  <span class="pc-choice-label">Print only</span>
+                  <span class="pc-size-hint">Rolled in a tube</span>
+                </span>
+              </label>
+              <label class="pc-choice">
+                <input type="radio" name="frame" value="Black &amp; Gold" />
+                <span class="pc-choice-card">
+                  <span class="pc-choice-swatch pc-frame-blackgold" aria-hidden="true"></span>
+                  <span class="pc-choice-label">Black &amp; Gold</span>
+                  <span class="pc-size-hint">Framed · quoted</span>
+                </span>
+              </label>
+              <label class="pc-choice">
+                <input type="radio" name="frame" value="Ivory" />
+                <span class="pc-choice-card">
+                  <span class="pc-choice-swatch pc-frame-ivory" aria-hidden="true"></span>
+                  <span class="pc-choice-label">Ivory</span>
+                  <span class="pc-size-hint">Framed · quoted</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Shipping calculator: rough delivery cost by region -->
+          <div class="pc-field pc-ship" id="pcShip">
+            <span class="pc-label" id="pc-ship-label">Estimate Delivery</span>
+            <div class="pc-ship-regions" role="radiogroup" aria-labelledby="pc-ship-label" id="pcShipRegions">
+              <button type="button" class="pc-ship-region" data-zone="uk" role="radio" aria-checked="false">UK</button>
+              <button type="button" class="pc-ship-region" data-zone="europe" role="radio" aria-checked="false">Europe</button>
+              <button type="button" class="pc-ship-region" data-zone="usa" role="radio" aria-checked="false">USA</button>
+              <button type="button" class="pc-ship-region" data-zone="uae" role="radio" aria-checked="false">UAE</button>
+              <button type="button" class="pc-ship-region" data-zone="world" role="radio" aria-checked="false">Rest of world</button>
+            </div>
+            <dl class="pc-ship-quote" aria-live="polite">
+              <div><dt>Print</dt><dd id="pcShipPrint">Choose a size</dd></div>
+              <div><dt id="pcShipLabel">Shipping</dt><dd id="pcShipCost">Choose a region</dd></div>
+              <div class="pc-ship-total"><dt>Estimated total</dt><dd id="pcShipTotal">—</dd></div>
+            </dl>
+            <p class="pc-help pc-ship-note" id="pcShipNote">Prints ship from the UK, rolled in a tube with tracking. Final shipping is confirmed at checkout from your address. Any import duties or taxes are charged by your country on delivery.</p>
+            <details class="pc-ship-table">
+              <summary>All print shipping rates</summary>
+              <table>
+                <thead><tr><th scope="col">To</th><th scope="col">60 × 90</th><th scope="col">80 × 120</th><th scope="col">100 × 150</th></tr></thead>
+                <tbody id="pcShipTable"></tbody>
+              </table>
+              <p class="pc-help">USD, per print, unframed. Framed pieces travel by private courier and are quoted with the frame.</p>
+            </details>
           </div>
 
           <!-- Furry friend add-on (optional) -->
@@ -289,6 +373,6 @@
 
   <script src="/js/currency.js"></script>
   <script src="/js/cart.js"></script>
-  <script src="/js/private-commissions.js?v=v2026-12-09-order" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-09-ship" defer></script>
 </body>
 </html>

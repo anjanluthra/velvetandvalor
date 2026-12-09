@@ -30,6 +30,7 @@ const handlers = {
   'create-payment-intent': safe(() => require('./_create-payment-intent')),
   'get-order': safe(() => require('./_get-order')),
   'stripe-config': safe(() => require('./_stripe-config')),
+  'update-shipping': safe(() => require('./_update-shipping')),
 };
 
 module.exports = async (req, res) => {

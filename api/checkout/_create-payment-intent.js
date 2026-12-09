@@ -17,7 +17,7 @@ const Stripe = require('stripe');
 const {
   COLLECTIONS, SHIPPING_CENTS, CUSTOM_PORTRAIT_CENTS,
   COMMISSION_ID, COMMISSION_SIZES, MAX_COMMISSIONS_PER_ORDER,
-  shippingFor, cleanPhotoUrl,
+  shippingFor, shipZone, cleanPhotoUrl, FRAME_FINISHES,
   resolveCollection, clean, clampQty,
 } = require('./_prices');
 
@@ -102,7 +102,7 @@ function applyPromo(subtotalCents, promo) {
  * Shipping is flat per order, not per item, matching the hosted flow.
  * Throws a _client-tagged error for an unknown collection so the caller 400s.
  */
-function priceItems(items) {
+function priceItems(items, shipTo) {
   if (items.length > 20) {
     throw Object.assign(new Error('too_many'), { _client: 'Too many items' });
   }
@@ -132,8 +132,9 @@ function priceItems(items) {
     };
   });
   const subtotal = lines.reduce((sum, l) => sum + l.amount_cents, 0);
-  const shipping = shippingFor(lines);
-  return { lines, subtotal, shipping, total: subtotal + shipping };
+  const zone = shipZone(shipTo);
+  const shipping = shippingFor(lines, zone);
+  return { lines, subtotal, shipping, zone, total: subtotal + shipping };
 }
 
 /**
@@ -146,6 +147,7 @@ function priceCommission(it) {
     throw Object.assign(new Error('bad_size'), { _client: 'Please choose a print size.' });
   }
   const photoUrl = cleanPhotoUrl(it.photoUrl);
+  const frame = FRAME_FINISHES.find((f) => f === String(it.frame || '').trim()) || '';
   if (!photoUrl) {
     throw Object.assign(new Error('no_photo'), { _client: 'A photograph of your horse is required for a commission.' });
   }
@@ -164,7 +166,10 @@ function priceCommission(it) {
       size: size.label + ' (' + size.inches + ')',
       photoUrl,
       palette: clean(it.palette, 120) || "Artist's choice",
-      frame: clean(it.frame, 40) || 'None (framing quoted separately)',
+      framed: !!frame,
+      frame: frame
+        ? frame + ' (QUOTE NEEDED: frame + private courier)'
+        : 'None (print only, rolled in a tube)',
       furryPhotoUrl: it.furry ? cleanPhotoUrl(it.furryPhotoUrl) : '',
       furry: !!it.furry,
       notes: clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 450),
@@ -192,6 +197,76 @@ function commissionMetadata(lines) {
   return md;
 }
 
+/**
+ * Price a bag, apply any promo code and build the PaymentIntent fields.
+ * Shared by create-payment-intent and update-shipping so the two can never
+ * disagree. `shipTo` is an ISO country (from the address) or a zone id
+ * (from the shipping calculator); it only affects print shipping.
+ */
+async function quoteBag(stripe, items, promo_code, shipTo) {
+  const priced = priceItems(items, shipTo);
+  const totalQty = priced.lines.reduce((sum, l) => sum + l.qty, 0);
+  const first = priced.lines[0];
+  const description = priced.lines.length === 1
+    ? `${first.collection} — ${first.design} (${first.model}) ${first.finish}`.trim()
+    : `${totalQty} items — ${[...new Set(priced.lines.map((l) => l.collection))].join(', ')}`;
+
+  // Promo code → discount on the subtotal (never shipping). Final charged
+  // amount = (subtotal - discount) + shipping. Codes resolve against the
+  // merchant's Stripe dashboard so adding a code in Stripe needs no deploy.
+  const bagPromo = await resolvePromoViaStripe(stripe, promo_code);
+  const { discountCents: bagDiscount } = applyPromo(priced.subtotal, bagPromo);
+  const bagFinalTotal = priced.subtotal - bagDiscount + priced.shipping;
+  const hasCommission = priced.lines.some((l) => l.collectionId === COMMISSION_ID);
+
+  const bagMetadata = {
+    order_type: hasCommission ? 'commission' : 'standard',
+    // Keep the webhook welcome-email contract: name from the first line.
+    collection_id: first.collectionId,
+    collection: first.collection,
+    design: first.design,
+    model: first.model,
+    finish: first.finish,
+    image_url: first.image,
+    item_count: String(totalQty),
+    collections: clean([...new Set(priced.lines.map((l) => l.collection))].join(', '), 200),
+    items_json: clean(JSON.stringify(priced.lines.map((l) => ({
+      c: l.collectionId, d: clean(l.design, 30), m: clean(l.model, 24), q: l.qty,
+    }))), 480),
+    shipping_cents: String(priced.shipping),
+    ...(hasCommission ? { ship_zone: priced.zone } : {}),
+    ...commissionMetadata(priced.lines),
+    ...(bagPromo ? {
+      promo_code: bagPromo.code,
+      promo_discount_cents: String(bagDiscount),
+      stripe_promotion_code: bagPromo.promotion_code_id || '',
+      stripe_coupon: bagPromo.coupon_id || '',
+    } : {}),
+  };
+  return { priced, description, bagMetadata, bagFinalTotal, bagPromo, bagDiscount, first, hasCommission };
+}
+
+/** The JSON the checkout page renders for a priced bag. */
+function bagResponse(quote, promo_code) {
+  const { priced, description, bagFinalTotal, bagPromo, bagDiscount, first, hasCommission } = quote;
+  return {
+    amount: bagFinalTotal,
+    subtotal: priced.subtotal,
+    shipping: priced.shipping,
+    ship_zone: hasCommission ? priced.zone : null,
+    discount_cents: bagDiscount,
+    promo_code: bagPromo ? bagPromo.code : null,
+    promo_applied: !!bagPromo,
+    // When a code was sent but didn't resolve, let the UI tell the customer.
+    promo_rejected: promo_code && !bagPromo ? true : false,
+    currency: 'usd',
+    description,
+    // Display fields only; the commission details stay server-side.
+    items: priced.lines.map(({ commission, ...rest }) => rest),
+    image: first.image || '',
+  };
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -209,6 +284,9 @@ module.exports = async (req, res) => {
     // Multi-item bag (from the cart). When present it wins over the
     // single-item fields below.
     items,
+
+    // Where the prints ship: ISO country, or a calculator zone id.
+    ship_to,
 
     // Promo code typed in the summary. Validated server-side against
     // PROMO_CODES (invalid codes are silently ignored — the client UI
@@ -247,53 +325,15 @@ module.exports = async (req, res) => {
   // same response shape as the single-item path, plus `items` so the checkout
   // page can render one summary row per line.
   if (Array.isArray(items) && items.length > 0) {
-    let priced;
+    let quote;
     try {
-      priced = priceItems(items);
+      quote = await quoteBag(stripe, items, promo_code, ship_to);
     } catch (e) {
       if (e && e._client) return res.status(400).json({ error: e._client });
       console.error('PaymentIntent bag pricing failed:', e && e.message);
       return res.status(400).json({ error: 'Invalid request' });
     }
-
-    const totalQty = priced.lines.reduce((sum, l) => sum + l.qty, 0);
-    const first = priced.lines[0];
-    const description = priced.lines.length === 1
-      ? `${first.collection} — ${first.design} (${first.model}) ${first.finish}`.trim()
-      : `${totalQty} items — ${[...new Set(priced.lines.map((l) => l.collection))].join(', ')}`;
-
-    // Promo code → discount on the subtotal (never shipping). Final charged
-    // amount = (subtotal - discount) + shipping. If the code is unknown,
-    // promo is null and nothing changes. Codes resolve against the merchant's
-    // Stripe dashboard so adding a code in Stripe needs no code deploy.
-    const bagPromo = await resolvePromoViaStripe(stripe, promo_code);
-    const { discountCents: bagDiscount } = applyPromo(priced.subtotal, bagPromo);
-    const bagFinalTotal = priced.subtotal - bagDiscount + priced.shipping;
-    const hasCommission = priced.lines.some((l) => l.collectionId === COMMISSION_ID);
-
-    const bagMetadata = {
-      order_type: hasCommission ? 'commission' : 'standard',
-      // Keep the webhook welcome-email contract: name from the first line.
-      collection_id: first.collectionId,
-      collection: first.collection,
-      design: first.design,
-      model: first.model,
-      finish: first.finish,
-      image_url: first.image,
-      item_count: String(totalQty),
-      collections: clean([...new Set(priced.lines.map((l) => l.collection))].join(', '), 200),
-      items_json: clean(JSON.stringify(priced.lines.map((l) => ({
-        c: l.collectionId, d: clean(l.design, 30), m: clean(l.model, 24), q: l.qty,
-      }))), 480),
-      shipping_cents: String(priced.shipping),
-      ...commissionMetadata(priced.lines),
-      ...(bagPromo ? {
-        promo_code: bagPromo.code,
-        promo_discount_cents: String(bagDiscount),
-        stripe_promotion_code: bagPromo.promotion_code_id || '',
-        stripe_coupon: bagPromo.coupon_id || '',
-      } : {}),
-    };
+    const { priced, description, bagMetadata, bagFinalTotal } = quote;
 
     try {
       const pi = await stripe.paymentIntents.create({
@@ -313,23 +353,10 @@ module.exports = async (req, res) => {
         // The Address Element attaches shipping at confirm time instead.
       });
 
-      return res.status(200).json({
+      return res.status(200).json(Object.assign({
         client_secret: pi.client_secret,
         payment_intent_id: pi.id,
-        amount: bagFinalTotal,
-        subtotal: priced.subtotal,
-        shipping: priced.shipping,
-        discount_cents: bagDiscount,
-        promo_code: bagPromo ? bagPromo.code : null,
-        promo_applied: !!bagPromo,
-        // When a code was sent but didn't resolve, let the UI tell the customer.
-        promo_rejected: promo_code && !bagPromo ? true : false,
-        currency: 'usd',
-        description,
-        // Display fields only; the commission details stay server-side.
-        items: priced.lines.map(({ commission, ...rest }) => rest),
-        image: first.image || '',
-      });
+      }, bagResponse(quote, promo_code)));
     } catch (err) {
       console.error('PaymentIntent (bag) error:', err && err.message);
       return res.status(500).json({ error: 'Failed to create payment', detail: err && err.message });
@@ -451,3 +478,6 @@ module.exports = async (req, res) => {
     });
   }
 };
+
+module.exports.quoteBag = quoteBag;
+module.exports.bagResponse = bagResponse;

@@ -2195,8 +2195,17 @@
   border-color: var(--gold-muted);
   background: rgba(26, 144, 144, 0.08);
 }
+.model-confirm-card { position: relative; }
+/* Visually hidden but kept inside the card: with no positioned ancestor the
+   checkbox sat off the right edge and let phones scroll the page sideways. */
 .model-confirm-card .model-confirm-input {
   position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  margin: 0;
   opacity: 0;
   pointer-events: none;
 }
@@ -2445,3 +2454,8 @@
 .cg-swatch-auburn   { --accent: #8B3A1F; } /* rich red-brown */
 .cg-swatch-brunette { --accent: #4A2C1E; } /* deep brown */
 .cg-swatch-blonde   { --accent: #E2B97A; } /* warm honey blonde */
+
+/* iPhone Safari zooms the page when a field under 16px is focused. */
+@media (max-width: 768px) {
+  .device-select { font-size: 16px !important; }
+}

@@ -322,6 +322,7 @@
         notes: (notesInput.value || '').trim(),
       }),
       source: 'private-commissions',
+      ...(window.vvGuard ? window.vvGuard(form) : { _vt: Date.now() - 60000 }),
     };
 
     try {

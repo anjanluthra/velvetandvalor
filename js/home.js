@@ -115,7 +115,7 @@ function vvSubmitWaitlist(form, source) {
     if (email) {
       fetch('/api/submit', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'waitlist', name: name, email: email, source: source }),
+        body: JSON.stringify(Object.assign({ type: 'waitlist', name: name, email: email, source: source }, (window.vvGuard ? window.vvGuard(form) : { _vt: Date.now() - 60000 }))),
       }).catch(() => {});
     }
   } catch (e) { /* never block the UX */ }
@@ -194,7 +194,7 @@ function vvSubmitWaitlist(form, source) {
     if (!email) return;
     fetch('/api/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'newsletter', email: email, source: 'mid-cta' }),
+      body: JSON.stringify(Object.assign({ type: 'newsletter', email: email, source: 'mid-cta' }, (window.vvGuard ? window.vvGuard(form) : { _vt: Date.now() - 60000 }))),
     }).catch(() => {});
     form.innerHTML = '<p style="color: var(--gold); font-weight: 600; font-size: 1rem; padding: 14px 0;">You’re in! Check your inbox for 10% off.</p>';
   });

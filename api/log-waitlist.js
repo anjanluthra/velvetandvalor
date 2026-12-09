@@ -1,5 +1,6 @@
 const store = require('./admin/_store');
 const { sendSubmissionEmail } = require('./admin/_email');
+const { checkSubmission } = require('./_antispam');
 
 /**
  * Journal waitlist signups (e.g. from the checkout flow).
@@ -18,6 +19,9 @@ module.exports = async (req, res) => {
   const { name, email, source } = req.body || {};
   if (!email) {
     return res.status(400).json({ error: 'Email is required' });
+  }
+  if (await checkSubmission(req, req.body)) {
+    return res.status(200).json({ success: true, message: 'Added to waiting list' });
   }
 
   const entry = {

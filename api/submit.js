@@ -1,6 +1,7 @@
 const store = require('./admin/_store');
 const { sendSubmissionEmail, sendCustomerReply, sendNewsletterFlowEmail } = require('./admin/_email');
 const { verify: verifyUnsub } = require('./_unsub');
+const { checkSubmission, overReplyLimit } = require('./_antispam');
 
 /**
  * Public endpoint for all site form submissions:
@@ -46,6 +47,13 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'A valid email is required' });
   }
 
+  // Bot filter: drop silently (still 200) so spam scripts learn nothing.
+  const spam = await checkSubmission(req, b);
+  if (spam) {
+    console.warn('submit: dropped as spam (' + spam + ')', type, email);
+    return res.status(200).json({ ok: true });
+  }
+
   const entry = {
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     type,
@@ -66,8 +74,10 @@ module.exports = async (req, res) => {
     // (api/cron/_newsletter) handles Emails 2–6. Suppressed addresses are skipped.
     try { await startWelcomeFlow(entry); } catch (e) { console.error('welcome flow start failed:', e.message); }
   } else {
-    // Waitlist confirm / contact auto-reply.
-    try { await sendCustomerReply({ entry }); } catch (e) { console.error('submit customer email failed:', e.message); }
+    // Waitlist confirm / contact auto-reply (capped per address per day).
+    try {
+      if (!(await overReplyLimit(entry.email))) await sendCustomerReply({ entry });
+    } catch (e) { console.error('submit customer email failed:', e.message); }
   }
 
   return res.status(200).json({ ok: true });

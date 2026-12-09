@@ -357,7 +357,7 @@ function updateURL() {
         await fetch('/api/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'waitlist', name: name.value, email: email.value, source: 'checkout-journal-waitlist' }),
+          body: JSON.stringify(Object.assign({ type: 'waitlist', name: name.value, email: email.value, source: 'checkout-journal-waitlist' }, (window.vvGuard ? window.vvGuard(null) : { _vt: Date.now() - 60000 }))),
         });
       } catch (e) { /* silent fail */ }
 

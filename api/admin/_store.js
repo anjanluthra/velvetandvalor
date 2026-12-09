@@ -165,6 +165,7 @@ async function putCatalog(collections) {
 
 module.exports = {
   isConfigured,
+  cmd,
   getUser,
   putUser,
   deleteUser,

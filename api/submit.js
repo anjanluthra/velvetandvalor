@@ -1,6 +1,7 @@
 const store = require('./admin/_store');
 const { sendSubmissionEmail, sendCustomerReply, sendNewsletterFlowEmail } = require('./admin/_email');
 const { verify: verifyUnsub } = require('./_unsub');
+const { checkSubmission } = require('./_antispam');
 
 /**
  * Public endpoint for all site form submissions:
@@ -44,6 +45,13 @@ module.exports = async (req, res) => {
   const email = String(b.email || '').trim();
   if (!email || !/.+@.+\..+/.test(email)) {
     return res.status(400).json({ error: 'A valid email is required' });
+  }
+
+  // Bot filter: drop silently (still 200) so spam scripts learn nothing.
+  const spam = await checkSubmission(req, b);
+  if (spam) {
+    console.warn('submit: dropped as spam (' + spam + ')', type, email);
+    return res.status(200).json({ ok: true });
   }
 
   const entry = {

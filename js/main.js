@@ -5,6 +5,17 @@
 
 'use strict';
 
+/* ── Form spam guard ───────────────────────────────────────────
+   Every form post to /api/submit carries the page-load time (_vt) and
+   the honeypot value. The API drops posts with no token, posts made
+   within 3s of page load, and posts where the hidden field is filled.
+   ─────────────────────────────────────────────────────────────── */
+window.VV_LOADED_AT = window.VV_LOADED_AT || Date.now();
+window.vvGuard = function (form) {
+  var hp = form && form.querySelector ? form.querySelector('[name="website"]') : null;
+  return { _vt: window.VV_LOADED_AT, website: hp ? hp.value : '' };
+};
+
 /* ── Global Error Containment ──────────────────────────────────
    Never let an unhandled JS error tear down the page. Errors get
    logged to console for our debugging but customers see no Red-X.
@@ -433,7 +444,7 @@ window.addEventListener('unhandledrejection', function (e) {
       if (email) {
         fetch('/api/submit', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'newsletter', email: email, source: form.className }),
+          body: JSON.stringify(Object.assign({ type: 'newsletter', email: email, source: form.className }, window.vvGuard(form))),
         }).catch(() => {});
       }
       if (btn) { btn.textContent = doneLabel; btn.style.background = '#1A3A1A'; btn.style.color = '#6EC46E'; }

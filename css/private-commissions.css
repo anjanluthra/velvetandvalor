@@ -864,3 +864,7 @@ button.pc-success-link { background: transparent; cursor: pointer; }
   .pc-choice-row-frames { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .pc-ship-region { padding: 9px 12px; letter-spacing: 0.1em; }
 }
+@media (max-width: 420px) {
+  .pc-choice-row-frames .pc-size-hint { letter-spacing: 0.04em; font-size: 0.6rem; }
+  .pc-choice-row-frames .pc-choice-label { font-size: 0.72rem; letter-spacing: 0.04em; }
+}

@@ -9,15 +9,15 @@ const store = require('./admin/_store');
  *   2. Form token — the site's JS stamps every submission with the time the
  *      page loaded (`_vt`). Scripts that POST straight to the API don't have
  *      it; bots that fill the page instantly are too fast (< MIN_FILL_MS).
- *   3. Rate limits (Redis) — per IP, and per recipient email so the site's
- *      auto-reply can't be used to flood someone else's inbox.
+ *   3. Rate limit (Redis) — per IP. Separately, overReplyLimit() caps the
+ *      customer auto-reply per address so it can't flood someone's inbox.
  */
 
 const MIN_FILL_MS = 3000;                 // nobody fills a form in < 3s
 const MAX_TOKEN_AGE_MS = 7 * 24 * 3600e3; // stale/forged tokens
 const IP_LIMIT = 5;                        // submissions per IP …
 const IP_WINDOW_S = 3600;                  // … per hour
-const EMAIL_LIMIT = 2;                     // submissions per email address …
+const EMAIL_LIMIT = 2;                     // auto-replies per email address …
 const EMAIL_WINDOW_S = 24 * 3600;          // … per day
 
 function clientIp(req) {
@@ -51,10 +51,16 @@ async function checkSubmission(req, body) {
   const ip = clientIp(req);
   if ((await bump(`vv:rl:ip:${ip}`, IP_WINDOW_S)) > IP_LIMIT) return 'ip-rate-limit';
 
-  const email = String(b.email || '').trim().toLowerCase();
-  if (email && (await bump(`vv:rl:em:${email}`, EMAIL_WINDOW_S)) > EMAIL_LIMIT) return 'email-rate-limit';
-
   return null;
 }
 
-module.exports = { checkSubmission, clientIp };
+/** True if this address has already had EMAIL_LIMIT auto-replies today.
+ *  The message itself still reaches the owner; only the auto-reply is skipped,
+ *  so the form can't be used to flood someone else's inbox. */
+async function overReplyLimit(email) {
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) return false;
+  return (await bump(`vv:rl:em:${e}`, EMAIL_WINDOW_S)) > EMAIL_LIMIT;
+}
+
+module.exports = { checkSubmission, overReplyLimit, clientIp };

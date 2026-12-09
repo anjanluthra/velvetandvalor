@@ -294,8 +294,7 @@
     if (!email || !/.+@.+\..+/.test(email)) { showError('Please enter a valid email address.'); emailInput.focus(); return; }
     if (!uploadedPhotoUrl) { showError('Please upload a photograph of your horse.'); return; }
     if (picked.length === 0) { showError('Please choose at least one background colour.'); return; }
-    const frame = (new FormData(form)).get('frame');
-    if (!frame) { showError('Please choose a frame finish.'); return; }
+    const frame = (new FormData(form)).get('frame') || 'Not chosen (framing quoted separately)';
     const size = (new FormData(form)).get('size');
     if (!size) { showError('Please choose a size.'); return; }
 

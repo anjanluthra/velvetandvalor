@@ -868,3 +868,5 @@ button.pc-success-link { background: transparent; cursor: pointer; }
   .pc-choice-row-frames .pc-size-hint { letter-spacing: 0.04em; font-size: 0.6rem; }
   .pc-choice-row-frames .pc-choice-label { font-size: 0.72rem; letter-spacing: 0.04em; }
 }
+
+.pc-furry-price { color: var(--pc-gold); font-weight: 600; margin-left: 6px; }

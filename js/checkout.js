@@ -170,8 +170,8 @@
       const note = document.querySelector('.checkout-summary-note');
       if (note) {
         note.textContent = bagItems.every((i) => i.collectionId === 'commission')
-          ? 'Commission prints are made to order on fine art paper and ship within 4–6 weeks, rolled in a tube with tracking. Print shipping is based on your delivery country.'
-          : 'Cases ship within 1–2 days. Commission prints are made to order and ship separately within 4–6 weeks, rolled in a tube with tracking.';
+          ? 'Commissions are made to order on fine art paper and ship within 4–6 weeks, rolled in a tube with tracking. Shipping is based on your delivery country.'
+          : 'Cases ship within 1–2 days. Commissions are made to order and ship separately within 4–6 weeks, rolled in a tube with tracking.';
         if (bagItems.some((i) => i.collectionId === 'commission' && i.frame)) {
           note.textContent += ' Framed pieces are delivered by private courier: we will email your quote for the frame and delivery after you order.';
         }

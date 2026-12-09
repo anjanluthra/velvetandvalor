@@ -14,7 +14,7 @@ function commissionPhotos(md) {
 }
 function commissionNotes(md) {
   return commissionKeys(md).map((k, i) => [
-    'Print ' + (i + 1) + ': ' + md[k + 'size'],
+    'Artwork ' + (i + 1) + ': ' + md[k + 'size'],
     'Palette: ' + (md[k + 'palette'] || "Artist's choice"),
     'Frame: ' + (md[k + 'frame'] || 'None'),
     md[k + 'furry_friend'] ? 'Furry friend: yes' : '',

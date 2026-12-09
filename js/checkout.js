@@ -30,13 +30,23 @@
         if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
           parsed.items = parsed.items.map((i) => ({
             collectionId: i.collectionId,
-            collection: i.collection || i.name || '',
+            collection: i.collectionId === 'commission' ? 'Private Commission' : (i.collection || i.name || ''),
             design: i.design || '',
             model: i.model || '',
             finish: i.finish || 'Glossy',
             qty: i.qty || 1,
             image: i.image || '',
             unit_amount_cents: i.unit_amount_cents || i.unitAmountCents || 0,
+            // Private commission print fields (server prices from sizeId).
+            ...(i.collectionId === 'commission' ? {
+              sizeId: i.sizeId || '',
+              photoUrl: i.photoUrl || '',
+              palette: i.palette || '',
+              frame: i.frame || '',
+              notes: i.notes || '',
+              furry: !!i.furry,
+              furryPhotoUrl: i.furryPhotoUrl || '',
+            } : {}),
           }));
         }
         return parsed;
@@ -155,6 +165,15 @@
 
   if (bagItems) {
     renderBagSummary(bagItems);
+    // Commission prints take weeks, not days: say so before payment.
+    if (bagItems.some((i) => i.collectionId === 'commission')) {
+      const note = document.querySelector('.checkout-summary-note');
+      if (note) {
+        note.textContent = bagItems.every((i) => i.collectionId === 'commission')
+          ? 'Commission prints are made to order on fine art paper and ship within 4–6 weeks, rolled in a tube with tracking. Framing is quoted separately.'
+          : 'Cases ship within 1–2 days. Commission prints are made to order and ship separately within 4–6 weeks, rolled in a tube with tracking.';
+      }
+    }
   } else {
     // Order summary from cart
     const summaryImg = document.getElementById('summaryImage');
@@ -223,6 +242,7 @@
       // figure here, so overwrite the provisional bag row prices too.
       if (pi.items) reconcileBagPrices(pi.items);
       updateDiscountDisplay(pi);
+      if (typeof pi.shipping === 'number') setText('summaryShipping', fmt(pi.shipping, pi.currency));
       setText('summaryTotal', fmt(totalCents, pi.currency));
       submitPriceEl.textContent = fmt(totalCents, pi.currency);
 
@@ -341,6 +361,7 @@
 
       if (pi.items) reconcileBagPrices(pi.items);
       updateDiscountDisplay(pi);
+      if (typeof pi.shipping === 'number') setText('summaryShipping', fmt(pi.shipping, pi.currency));
       setText('summaryTotal', fmt(totalCents, pi.currency));
       submitPriceEl.textContent = fmt(totalCents, pi.currency);
       setPromoStatus('Code applied — ' + fmt(pi.discount_cents, pi.currency) + ' off', 'ok');

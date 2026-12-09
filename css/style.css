@@ -2057,6 +2057,9 @@ html, body {
 }
 .cart-line-meta { font-size: 0.75rem; color: var(--cream-muted); margin: 0 0 10px; }
 .cart-qty { display: inline-flex; align-items: center; border: 1px solid var(--gold-subtle); border-radius: 999px; }
+.cart-qty[hidden] { display: none; }
+/* The cookie banner sits over the bag's Checkout button on phones: hide it while the bag is open. */
+body.cart-open #vv-cookie-banner { display: none; }
 .cart-qty-btn {
   width: 26px; height: 26px; background: none; border: none; cursor: pointer;
   color: var(--cream-mid); font-size: 0.9rem; display: flex; align-items: center; justify-content: center;

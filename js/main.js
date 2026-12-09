@@ -352,7 +352,7 @@ window.addEventListener('unhandledrejection', function (e) {
               <span class="mega-coll-kicker">By commission &middot; From $265</span>
               <span class="mega-custom-title">Your Horse. Your Story. Abstract Art.</span>
               <span class="mega-custom-text">Large-format abstract portraits of your horse, composed exclusively for you from your own photography. One-of-a-kind, made to order.</span>
-              <span class="mega-custom-cta">Enquire now &rarr;</span>
+              <span class="mega-custom-cta">Order now &rarr;</span>
             </a>
             <a class="mega-img-fill" href="/private-commissions" aria-label="Private commissions">
               <img data-src="/images/private-commissions-hero.webp?v=2" alt="Framed abstract equestrian portrait" />

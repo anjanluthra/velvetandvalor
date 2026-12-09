@@ -349,7 +349,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="mega-panel" data-panel="commissions">
           <div class="mega-split">
             <a class="mega-custom" href="/private-commissions">
-              <span class="mega-coll-kicker">By commission &middot; From $1,291</span>
+              <span class="mega-coll-kicker">By commission &middot; From $265</span>
               <span class="mega-custom-title">Your Horse. Your Story. Abstract Art.</span>
               <span class="mega-custom-text">Large-format abstract portraits of your horse, composed exclusively for you from your own photography. One-of-a-kind, made to order.</span>
               <span class="mega-custom-cta">Enquire now &rarr;</span>

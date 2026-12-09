@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-10-16-teal" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-pricing" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -93,7 +93,7 @@
           </div>
           <div class="pc-detail">
             <span class="pc-detail-label">Pricing</span>
-            <span class="pc-detail-value">From $1,291 USD</span>
+            <span class="pc-detail-value">From $265 USD</span>
           </div>
         </div>
       </div>
@@ -120,7 +120,7 @@
           <p class="pc-eyebrow pc-eyebrow-centered">Register Your Interest</p>
           <h2 id="pc-enquiry-heading">Begin Your Commission</h2>
           <p class="pc-enquiry-sub">
-            Share your horse, your palette, your preferred format. We'll come back to you within 48 hours with next steps. <strong>Commissions start from $1,291 USD.</strong>
+            Share your horse, your palette, your preferred format. We'll come back to you within 48 hours with next steps. <strong>Commissions start from $265 USD</strong>, finished on fine art paper, plus shipping. Framing is optional and quoted separately.
           </p>
         </header>
 
@@ -172,17 +172,18 @@
 
           <!-- Frame choice -->
           <div class="pc-field">
-            <span class="pc-label">Frame Finish <span class="pc-req">*</span></span>
+            <span class="pc-label">Frame Finish <span class="pc-optional">(optional)</span></span>
+            <p class="pc-help">Framing is extra and discussed separately. Choose a finish if you already have one in mind.</p>
             <div class="pc-choice-row" role="radiogroup" aria-label="Frame finish">
               <label class="pc-choice">
-                <input type="radio" name="frame" value="Ivory" required />
+                <input type="radio" name="frame" value="Ivory" />
                 <span class="pc-choice-card">
                   <span class="pc-choice-swatch pc-frame-ivory" aria-hidden="true"></span>
                   <span class="pc-choice-label">Ivory</span>
                 </span>
               </label>
               <label class="pc-choice">
-                <input type="radio" name="frame" value="Midnight Blue/Black" required />
+                <input type="radio" name="frame" value="Midnight Blue/Black" />
                 <span class="pc-choice-card">
                   <span class="pc-choice-swatch pc-frame-midnight" aria-hidden="true"></span>
                   <span class="pc-choice-label">Midnight Blue / Black</span>
@@ -196,30 +197,34 @@
             <span class="pc-label">Size <span class="pc-req">*</span></span>
             <div class="pc-choice-row pc-choice-row-sizes" role="radiogroup" aria-label="Size">
               <label class="pc-choice">
-                <input type="radio" name="size" value="60 × 90 cm" required />
+                <input type="radio" name="size" value="60 × 90 cm ($265 USD)" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-s" aria-hidden="true"></span>
                   <span class="pc-choice-label">60 × 90 cm</span>
                   <span class="pc-size-hint">24 × 35"</span>
+                  <span class="pc-size-price">$265</span>
                 </span>
               </label>
               <label class="pc-choice">
-                <input type="radio" name="size" value="80 × 120 cm" required />
+                <input type="radio" name="size" value="80 × 120 cm ($395 USD)" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-m" aria-hidden="true"></span>
                   <span class="pc-choice-label">80 × 120 cm</span>
                   <span class="pc-size-hint">31 × 47"</span>
+                  <span class="pc-size-price">$395</span>
                 </span>
               </label>
               <label class="pc-choice">
-                <input type="radio" name="size" value="100 × 150 cm" required />
+                <input type="radio" name="size" value="100 × 150 cm ($545 USD)" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-l" aria-hidden="true"></span>
                   <span class="pc-choice-label">100 × 150 cm</span>
                   <span class="pc-size-hint">39 × 59"</span>
+                  <span class="pc-size-price">$545</span>
                 </span>
               </label>
             </div>
+            <p class="pc-help pc-size-note">Prices in USD, on fine art paper. Shipping is extra; framing is quoted separately.</p>
           </div>
 
           <!-- Furry friend add-on (optional) -->
@@ -292,6 +297,6 @@
     <p>© Velvet &amp; Valor &middot; <a href="/our-story">Our Story</a> &middot; <a href="/contact">Contact</a></p>
   </footer>
 
-  <script src="/js/private-commissions.js?v=v2026-10-15g" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-09-pricing" defer></script>
 </body>
 </html>

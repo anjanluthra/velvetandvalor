@@ -28,8 +28,13 @@
     try { localStorage.setItem(KEY, JSON.stringify(arr)); mem = null; }
     catch (e) { mem = arr.slice(); }
   }
+  var COMMISSION = 'commission';
+  function isCommission(i) { return i && i.collectionId === COMMISSION; }
   function skuOf(i) {
-    return [i.collectionId, i.design, i.model, i.finish || 'Glossy'].join('|');
+    // Each commission print is one of one, so its photo keeps it a separate line.
+    var base = [i.collectionId, i.design, i.model, i.finish || 'Glossy'];
+    if (isCommission(i)) base.push(i.photoUrl || '');
+    return base.join('|');
   }
   function clampQty(q) {
     q = Math.floor(Number(q) || 1);
@@ -48,8 +53,29 @@
     var sku = skuOf(item);
     var found = null;
     for (var n = 0; n < arr.length; n++) { if (skuOf(arr[n]) === sku) { found = arr[n]; break; } }
-    if (found) { found.qty = clampQty(clampQty(found.qty) + clampQty(item.qty || 1)); }
-    else {
+    if (found && isCommission(found)) {
+      // Same photo + size again: update the brief rather than add a second print.
+      ['palette', 'frame', 'notes', 'furry', 'furryPhotoUrl'].forEach(function (k) { found[k] = item[k]; });
+    } else if (found) { found.qty = clampQty(clampQty(found.qty) + clampQty(item.qty || 1)); }
+    else if (isCommission(item)) {
+      arr.push({
+        collectionId: COMMISSION,
+        design: item.design || 'Private Commission',
+        model: item.model,
+        finish: item.finish || 'Fine art paper',
+        unitAmountCents: item.unitAmountCents,
+        qty: 1,
+        image: item.image || item.photoUrl || '',
+        name: item.name || 'Private Commission',
+        sizeId: item.sizeId,
+        photoUrl: item.photoUrl,
+        palette: item.palette || '',
+        frame: item.frame || '',
+        notes: item.notes || '',
+        furry: !!item.furry,
+        furryPhotoUrl: item.furryPhotoUrl || '',
+      });
+    } else {
       arr.push({
         collectionId: item.collectionId,
         design: item.design,
@@ -67,7 +93,7 @@
     var arr = read();
     qty = Math.floor(Number(qty) || 0);
     if (qty < 1) { arr = arr.filter(function (i) { return skuOf(i) !== sku; }); }
-    else { arr.forEach(function (i) { if (skuOf(i) === sku) i.qty = clampQty(qty); }); }
+    else { arr.forEach(function (i) { if (skuOf(i) === sku) i.qty = isCommission(i) ? 1 : clampQty(qty); }); }
     write(arr); changed();
   }
   function remove(sku) {
@@ -182,6 +208,8 @@
         row.querySelector('.cart-line-name').textContent = i.name || (i.design + ' — ' + i.model);
         row.querySelector('.cart-line-meta').textContent = i.model + ' · ' + (i.finish || 'Glossy');
         row.querySelector('.cart-qty-val').textContent = clampQty(i.qty);
+        // A commission is one of one: no quantity stepper.
+        if (isCommission(i)) row.querySelector('.cart-qty').hidden = true;
         var priceEl = row.querySelector('.cart-line-price');
         priceEl.setAttribute('data-price-usd', ((i.unitAmountCents * clampQty(i.qty)) / 100).toFixed(2));
         priceEl.textContent = fmtCents(i.unitAmountCents * clampQty(i.qty));
@@ -261,7 +289,7 @@
 
     var payload = {
       items: arr.map(function (i) {
-        return {
+        var line = {
           collectionId: i.collectionId,
           collection: i.name || '',
           design: i.design,
@@ -271,6 +299,16 @@
           image: i.image || '',
           unitAmountCents: i.unitAmountCents,
         };
+        if (isCommission(i)) {
+          line.sizeId = i.sizeId;
+          line.photoUrl = i.photoUrl;
+          line.palette = i.palette || '';
+          line.frame = i.frame || '';
+          line.notes = i.notes || '';
+          line.furry = !!i.furry;
+          line.furryPhotoUrl = i.furryPhotoUrl || '';
+        }
+        return line;
       }),
     };
 
@@ -279,6 +317,13 @@
     } catch (e) {
       // Private mode — /checkout can't read the bag, so fall back to the
       // hosted flow rather than stranding the customer on an empty page.
+      // The hosted flow only sells cases, so a bag with a commission print
+      // can't use it: say so instead of charging the wrong thing.
+      if (arr.some(isCommission)) {
+        btn.disabled = false; btn.textContent = label;
+        window.alert('Your browser is blocking checkout storage (private mode). Please open this page in a normal window, or email info@velvet-valor.com and we will send you a payment link.');
+        return;
+      }
       fallbackToHostedCheckout(payload, btn, label);
       return;
     }

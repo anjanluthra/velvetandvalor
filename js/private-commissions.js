@@ -1,6 +1,8 @@
 /* ============================================================
    VELVET & VALOR — Private Commissions
-   Palette picker, photo upload, enquiry submission.
+   Palette picker, photo upload, add the print to the bag.
+   Payment happens in the shared on-domain checkout; the server
+   prices each print from its size, never from this page.
    ============================================================ */
 'use strict';
 
@@ -27,8 +29,6 @@
   const form        = document.getElementById('pcForm');
   if (!form) return;
 
-  const nameInput   = document.getElementById('pc-name');
-  const emailInput  = document.getElementById('pc-email');
   const photoInput  = document.getElementById('pc-photo');
   const photoLabel  = document.getElementById('pcUploadLabel');
   const photoPrev   = document.getElementById('pcUploadPreview');
@@ -120,7 +120,61 @@
        stores the returned URL on the form state. Separate from
        the submit step so the enquiry POST stays small (just a URL). */
   let uploadedPhotoUrl = null;
-  const MAX_MB = 15;
+  const MAX_MB = 25;
+
+  /* Vercel functions accept at most 4.5 MB per request, and most phone
+     photos are bigger. Re-encode large or HEIC images to a high-quality
+     JPEG (3000px on the long side, plenty for the artist) before upload. */
+  const UPLOAD_LIMIT = 4 * 1024 * 1024;
+  function compressImage(file, maxSide, quality) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w0 = img.naturalWidth || img.width;
+          const h0 = img.naturalHeight || img.height;
+          if (!w0 || !h0) { URL.revokeObjectURL(url); return resolve(null); }
+          const scale = Math.min(1, maxSide / Math.max(w0, h0));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(w0 * scale);
+          canvas.height = Math.round(h0 * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => { URL.revokeObjectURL(url); resolve(blob || null); }, 'image/jpeg', quality);
+        } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+      };
+      // HEIC doesn't decode outside Safari: let the original through.
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      img.src = url;
+    });
+  }
+  async function prepareUpload(file) {
+    const isHeic = /heic|heif/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || '');
+    if (file.size <= UPLOAD_LIMIT && !isHeic) return { body: file, type: file.type || 'image/jpeg' };
+    let blob = await compressImage(file, 3000, 0.9);
+    if (blob && blob.size > UPLOAD_LIMIT) blob = await compressImage(file, 2400, 0.85);
+    if (blob && blob.size <= UPLOAD_LIMIT) return { body: blob, type: 'image/jpeg', jpg: true };
+    if (file.size > UPLOAD_LIMIT) {
+      throw new Error('That photograph is too large to upload. Please choose a smaller version (under 4 MB), or email it to info@velvet-valor.com.');
+    }
+    return { body: file, type: file.type || 'image/jpeg' };
+  }
+  async function uploadPhoto(file, prefix) {
+    const prepared = await prepareUpload(file);
+    let safeName = (file.name || 'horse.jpg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+    if (prepared.jpg) safeName = safeName.replace(/\.[^.]+$/, '') + '.jpg';
+    const res = await fetch('/api/upload-photo', {
+      method: 'POST',
+      headers: { 'Content-Type': prepared.type, 'x-filename': prefix + Date.now() + '-' + safeName },
+      body: prepared.body,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed. Please try again, or email info@velvet-valor.com.');
+    return data.url;
+  }
 
   photoInput.addEventListener('change', async () => {
     const file = photoInput.files && photoInput.files[0];
@@ -148,20 +202,7 @@
     setUploadStatus('Uploading…', '');
     photoLabel.textContent = 'Uploading…';
     try {
-      const safeName = (file.name || 'horse.jpg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
-      const res = await fetch('/api/upload-photo', {
-        method: 'POST',
-        headers: {
-          'Content-Type': file.type || 'image/jpeg',
-          'x-filename': 'commission-' + Date.now() + '-' + safeName,
-        },
-        body: file,
-      });
-      const data = await res.json();
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || 'Upload failed');
-      }
-      uploadedPhotoUrl = data.url;
+      uploadedPhotoUrl = await uploadPhoto(file, 'commission-');
       setUploadStatus('✓ Photograph uploaded.', 'ok');
       photoLabel.textContent = 'Replace photograph';
     } catch (err) {
@@ -230,18 +271,7 @@
       setFurryStatus('Uploading…', '');
       furryLabel.textContent = 'Uploading…';
       try {
-        const safeName = (file.name || 'furry.jpg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
-        const res = await fetch('/api/upload-photo', {
-          method: 'POST',
-          headers: {
-            'Content-Type': file.type || 'image/jpeg',
-            'x-filename': 'commission-furry-' + Date.now() + '-' + safeName,
-          },
-          body: file,
-        });
-        const data = await res.json();
-        if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed');
-        uploadedFurryUrl = data.url;
+        uploadedFurryUrl = await uploadPhoto(file, 'commission-furry-');
         setFurryStatus('✓ Furry friend photograph uploaded.', 'ok');
         furryLabel.textContent = 'Replace furry friend';
       } catch (err) {
@@ -282,100 +312,88 @@
     errorEl.textContent = '';
   }
 
-  /* ── Submit ─────────────────────────────────────────────── */
-  form.addEventListener('submit', async (e) => {
+  /* ── Size → button label with the price ─────────────────── */
+  const sizeInputs = form.querySelectorAll('input[name="size"]');
+  const submitLabel = submitBtn.querySelector('.pc-submit-label');
+  function fmtUsd(cents) { return '$' + Math.round(cents / 100).toLocaleString('en-US'); }
+  function selectedSize() {
+    const el = form.querySelector('input[name="size"]:checked');
+    return el ? { id: el.value, label: el.getAttribute('data-label'), cents: Number(el.getAttribute('data-cents')) } : null;
+  }
+  function updateSubmitLabel() {
+    const sz = selectedSize();
+    submitLabel.textContent = sz ? 'Add to Bag — ' + fmtUsd(sz.cents) : 'Add to Bag';
+  }
+  sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); }));
+  updateSubmitLabel();
+
+  /* ── Submit → add the commission to the bag ─────────────── */
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
     hideError();
 
-    // Front-of-house validation. The server validates separately.
-    const name  = (nameInput.value  || '').trim();
-    const email = (emailInput.value || '').trim();
-    if (!name)  { showError('Please enter your name.');  nameInput.focus();  return; }
-    if (!email || !/.+@.+\..+/.test(email)) { showError('Please enter a valid email address.'); emailInput.focus(); return; }
-    if (!uploadedPhotoUrl) { showError('Please upload a photograph of your horse.'); return; }
-    if (picked.length === 0) { showError('Please choose at least one background colour.'); return; }
-    const frame = (new FormData(form)).get('frame') || 'Not chosen (framing quoted separately)';
-    const size = (new FormData(form)).get('size');
-    if (!size) { showError('Please choose a size.'); return; }
-
-    submitBtn.disabled = true;
-    const originalLabel = submitBtn.querySelector('.pc-submit-label').textContent;
-    submitBtn.querySelector('.pc-submit-label').textContent = 'Sending…';
-
-    // Pack the enquiry into the shared /api/submit endpoint.
-    // The handler already supports a `contact` type that stores to KV
-    // and emails Kate via Resend — we tag the submission so it's
-    // obvious in the admin inbox and in the email subject line.
-    const payload = {
-      type: 'commission',
-      name,
-      email,
-      subject: 'Private Commission Enquiry',
-      message: buildMessage({
-        name, email,
-        photoUrl: uploadedPhotoUrl,
-        colours: picked.join(', '),
-        frame, size,
-        addFurryFriend: !!(furryToggle && furryToggle.checked),
-        furryPhotoUrl: uploadedFurryUrl,
-        notes: (notesInput.value || '').trim(),
-      }),
-      source: 'private-commissions',
-      ...(window.vvGuard ? window.vvGuard(form) : { _vt: Date.now() - 60000 }),
-    };
-
-    try {
-      const res = await fetch('/api/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Could not send your enquiry.');
-      }
-      // Success — swap form for the thank-you panel
-      form.hidden = true;
-      successEl.hidden = false;
-      successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) {
-      console.error('[commissions] submit failed:', err);
-      showError(err.message || 'Could not send your enquiry. Please try again, or email info@velvet-valor.com.');
-      submitBtn.disabled = false;
-      submitBtn.querySelector('.pc-submit-label').textContent = originalLabel;
+    if (!uploadedPhotoUrl) {
+      const stillUploading = uploadStat && /uploading/i.test(uploadStat.textContent || '');
+      showError(stillUploading
+        ? 'Your photograph is still uploading. Give it a moment, then try again.'
+        : 'Please upload a photograph of your horse.');
+      return;
     }
+    const size = selectedSize();
+    if (!size) { showError('Please choose a size.'); return; }
+    if (!window.vvCart || typeof window.vvCart.add !== 'function') {
+      showError('Your bag could not load. Please refresh the page, or email info@velvet-valor.com.');
+      return;
+    }
+
+    const frame = (new FormData(form)).get('frame') || '';
+    const wantsFurry = !!(furryToggle && furryToggle.checked);
+    window.vvCart.add({
+      collectionId: 'commission',
+      sizeId: size.id,
+      design: 'Abstract horse portrait',
+      model: size.label,
+      finish: 'Fine art paper',
+      // Display only; checkout re-prices from sizeId on the server.
+      unitAmountCents: size.cents,
+      name: 'Private Commission — ' + size.label,
+      image: uploadedPhotoUrl,
+      photoUrl: uploadedPhotoUrl,
+      palette: picked.join(', '),
+      frame: frame,
+      notes: (notesInput.value || '').trim(),
+      furry: wantsFurry,
+      furryPhotoUrl: wantsFurry ? (uploadedFurryUrl || '') : '',
+    });
+
+    form.hidden = true;
+    successEl.hidden = false;
+    successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof window.vvCart.open === 'function') window.vvCart.open();
   });
 
-  function buildMessage(f) {
-    const lines = [
-      'A new private commission enquiry has been received.',
-      '',
-      'FROM',
-      '  ' + f.name + ' <' + f.email + '>',
-      '',
-      'HORSE PHOTOGRAPH',
-      '  ' + f.photoUrl,
-      '',
-      'PREFERRED BACKGROUND PALETTE (ordered)',
-      '  ' + f.colours,
-      '',
-      'FRAME FINISH',
-      '  ' + f.frame,
-      '',
-      'SIZE',
-      '  ' + f.size,
-    ];
-    if (f.addFurryFriend) {
-      lines.push(
-        '',
-        'FURRY FRIEND ADD-ON',
-        '  Yes — additional cost to be confirmed in consultation.',
-        '  Photo: ' + (f.furryPhotoUrl || '(not uploaded yet)')
-      );
-    }
-    if (f.notes) {
-      lines.push('', 'NOTES', '  ' + f.notes.replace(/\n/g, '\n  '));
-    }
-    return lines.join('\n');
+  /* ── Success panel actions ─────────────────────────────── */
+  const checkoutNow = document.getElementById('pcCheckoutNow');
+  if (checkoutNow) {
+    checkoutNow.addEventListener('click', (e) => {
+      // Go through the bag's own checkout so the whole bag is paid together.
+      const bagBtn = document.querySelector('.cart-checkout');
+      if (bagBtn && !bagBtn.disabled) { e.preventDefault(); bagBtn.click(); }
+    });
+  }
+  const startAnother = document.getElementById('pcStartAnother');
+  if (startAnother) {
+    startAnother.addEventListener('click', () => {
+      form.reset();
+      picked.length = 0;
+      renderPalette();
+      if (photoRemove) photoRemove.click();
+      if (furryRemove) furryRemove.click();
+      if (furryReveal) furryReveal.hidden = true;
+      updateSubmitLabel();
+      successEl.hidden = true;
+      form.hidden = false;
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 })();

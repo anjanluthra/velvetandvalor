@@ -16,6 +16,8 @@ const Stripe = require('stripe');
 // Shared with the hosted checkout so the two flows can never disagree on price.
 const {
   COLLECTIONS, SHIPPING_CENTS, CUSTOM_PORTRAIT_CENTS,
+  COMMISSION_ID, COMMISSION_SIZES, MAX_COMMISSIONS_PER_ORDER,
+  shippingFor, cleanPhotoUrl,
   resolveCollection, clean, clampQty,
 } = require('./_prices');
 
@@ -104,7 +106,14 @@ function priceItems(items) {
   if (items.length > 20) {
     throw Object.assign(new Error('too_many'), { _client: 'Too many items' });
   }
+  const commissionCount = items.filter((it) => it && it.collectionId === COMMISSION_ID).length;
+  if (commissionCount > MAX_COMMISSIONS_PER_ORDER) {
+    throw Object.assign(new Error('too_many_commissions'), {
+      _client: 'Please order up to ' + MAX_COMMISSIONS_PER_ORDER + ' commission prints at a time.',
+    });
+  }
   const lines = items.map((it) => {
+    if (it && it.collectionId === COMMISSION_ID) return priceCommission(it);
     if (!it || !it.collectionId || !COLLECTIONS[it.collectionId]) {
       throw Object.assign(new Error('bad_collection'), { _client: 'Invalid item in cart' });
     }
@@ -123,7 +132,64 @@ function priceItems(items) {
     };
   });
   const subtotal = lines.reduce((sum, l) => sum + l.amount_cents, 0);
-  return { lines, subtotal, total: subtotal + SHIPPING_CENTS };
+  const shipping = shippingFor(lines);
+  return { lines, subtotal, shipping, total: subtotal + shipping };
+}
+
+/**
+ * A private commission print. Priced from the sizeId alone; always qty 1
+ * (each print is one of one). Requires an uploaded photograph.
+ */
+function priceCommission(it) {
+  const size = COMMISSION_SIZES[it.sizeId];
+  if (!size) {
+    throw Object.assign(new Error('bad_size'), { _client: 'Please choose a print size.' });
+  }
+  const photoUrl = cleanPhotoUrl(it.photoUrl);
+  if (!photoUrl) {
+    throw Object.assign(new Error('no_photo'), { _client: 'A photograph of your horse is required for a commission.' });
+  }
+  return {
+    collectionId: COMMISSION_ID,
+    collection: 'Private Commission',
+    design: 'Abstract horse portrait',
+    model: size.label,
+    finish: 'Fine art paper',
+    image: photoUrl,
+    qty: 1,
+    unit_amount_cents: size.cents,
+    amount_cents: size.cents,
+    commission: {
+      sizeId: it.sizeId,
+      size: size.label + ' (' + size.inches + ')',
+      photoUrl,
+      palette: clean(it.palette, 120) || "Artist's choice",
+      frame: clean(it.frame, 40) || 'None (framing quoted separately)',
+      furryPhotoUrl: it.furry ? cleanPhotoUrl(it.furryPhotoUrl) : '',
+      furry: !!it.furry,
+      notes: clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 450),
+    },
+  };
+}
+
+/**
+ * Stripe metadata for the commission lines in a bag: one set of keys per
+ * print (Stripe allows 50 keys, 500 chars each), so the order can be
+ * fulfilled straight from the Dashboard, admin, or the Zapier alert.
+ */
+function commissionMetadata(lines) {
+  const md = {};
+  lines.filter((l) => l.commission).forEach((l, n) => {
+    const c = l.commission;
+    const k = 'commission_' + (n + 1) + '_';
+    md[k + 'size'] = c.size;
+    md[k + 'photo'] = c.photoUrl;
+    md[k + 'palette'] = c.palette;
+    md[k + 'frame'] = c.frame;
+    if (c.furry) md[k + 'furry_friend'] = c.furryPhotoUrl || 'yes (photo to follow; cost confirmed separately)';
+    if (c.notes) md[k + 'notes'] = c.notes;
+  });
+  return md;
 }
 
 module.exports = async (req, res) => {
@@ -202,10 +268,11 @@ module.exports = async (req, res) => {
     // Stripe dashboard so adding a code in Stripe needs no code deploy.
     const bagPromo = await resolvePromoViaStripe(stripe, promo_code);
     const { discountCents: bagDiscount } = applyPromo(priced.subtotal, bagPromo);
-    const bagFinalTotal = priced.subtotal - bagDiscount + SHIPPING_CENTS;
+    const bagFinalTotal = priced.subtotal - bagDiscount + priced.shipping;
+    const hasCommission = priced.lines.some((l) => l.collectionId === COMMISSION_ID);
 
     const bagMetadata = {
-      order_type: 'standard',
+      order_type: hasCommission ? 'commission' : 'standard',
       // Keep the webhook welcome-email contract: name from the first line.
       collection_id: first.collectionId,
       collection: first.collection,
@@ -218,6 +285,8 @@ module.exports = async (req, res) => {
       items_json: clean(JSON.stringify(priced.lines.map((l) => ({
         c: l.collectionId, d: clean(l.design, 30), m: clean(l.model, 24), q: l.qty,
       }))), 480),
+      shipping_cents: String(priced.shipping),
+      ...commissionMetadata(priced.lines),
       ...(bagPromo ? {
         promo_code: bagPromo.code,
         promo_discount_cents: String(bagDiscount),
@@ -249,7 +318,7 @@ module.exports = async (req, res) => {
         payment_intent_id: pi.id,
         amount: bagFinalTotal,
         subtotal: priced.subtotal,
-        shipping: SHIPPING_CENTS,
+        shipping: priced.shipping,
         discount_cents: bagDiscount,
         promo_code: bagPromo ? bagPromo.code : null,
         promo_applied: !!bagPromo,
@@ -257,7 +326,8 @@ module.exports = async (req, res) => {
         promo_rejected: promo_code && !bagPromo ? true : false,
         currency: 'usd',
         description,
-        items: priced.lines,
+        // Display fields only; the commission details stay server-side.
+        items: priced.lines.map(({ commission, ...rest }) => rest),
         image: first.image || '',
       });
     } catch (err) {
@@ -266,19 +336,15 @@ module.exports = async (req, res) => {
     }
   }
 
-  // Resolve base unit price. Custom portraits are always $73; other
-  // collections accept a client-supplied unit_amount_cents (validated).
+  // Resolve base unit price from the server-side table. Custom portraits are
+  // always $73; catalogue cases are priced by collectionId. A client-sent
+  // unit_amount_cents is ignored, so a tampered Buy Now link can't set its
+  // own price.
   let baseUnitCents;
   if (is_custom) {
     baseUnitCents = CUSTOM_PORTRAIT_CENTS;
-  } else if (
-    typeof unit_amount_cents === 'number' &&
-    unit_amount_cents >= 100 &&
-    unit_amount_cents <= 50000
-  ) {
-    baseUnitCents = unit_amount_cents;
   } else {
-    baseUnitCents = 4800; // Noble Steed default
+    baseUnitCents = resolveCollection(collectionId, collection).cents;
   }
 
   // Custom-portrait add-on validation (mirror the old endpoint)

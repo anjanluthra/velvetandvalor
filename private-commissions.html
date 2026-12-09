@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Private Commissions — Bespoke Equestrian Abstract Art | Velvet &amp; Valor</title>
-  <meta name="description" content="Private commissions by Velvet & Valor. Your horse composed as a large-format, one-of-a-kind abstract artwork — made to order from your own photography. Enquire now." />
+  <meta name="description" content="Private commissions by Velvet & Valor. Your horse composed as a large-format, one-of-a-kind abstract artwork — made to order from your own photography. From $265, order online." />
 
   <meta property="og:title" content="Private Commissions — Velvet & Valor" />
   <meta property="og:description" content="Your horse. Your story. Large-format abstract art, composed exclusively for you." />
@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-pricing" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-order" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -62,7 +62,7 @@
         <p class="pc-hero-sub">
           Composed and finished exclusively for you — no two commissions are the same.
         </p>
-        <a href="#pc-enquire" class="pc-hero-cta">Enquire Now</a>
+        <a href="#pc-enquire" class="pc-hero-cta">Order Now</a>
       </div>
     </section>
 
@@ -117,26 +117,14 @@
       <div class="pc-enquiry-inner">
 
         <header class="pc-enquiry-header">
-          <p class="pc-eyebrow pc-eyebrow-centered">Register Your Interest</p>
+          <p class="pc-eyebrow pc-eyebrow-centered">Order Online</p>
           <h2 id="pc-enquiry-heading">Begin Your Commission</h2>
           <p class="pc-enquiry-sub">
-            Share your horse, your palette, your preferred format. We'll come back to you within 48 hours with next steps. <strong>Commissions start from $265 USD</strong>, finished on fine art paper, plus shipping. Framing is optional and quoted separately.
+            Upload your horse, choose a size and palette, and check out in a couple of minutes. <strong>Commissions start from $265 USD</strong>, finished on fine art paper, plus shipping. Framing is optional and quoted separately.
           </p>
         </header>
 
         <form id="pcForm" class="pc-form" novalidate>
-
-          <!-- Name -->
-          <div class="pc-field">
-            <label class="pc-label" for="pc-name">Your Name <span class="pc-req">*</span></label>
-            <input type="text" id="pc-name" name="name" class="pc-input" required autocomplete="name" maxlength="80" />
-          </div>
-
-          <!-- Email -->
-          <div class="pc-field">
-            <label class="pc-label" for="pc-email">Email <span class="pc-req">*</span></label>
-            <input type="email" id="pc-email" name="email" class="pc-input" required autocomplete="email" maxlength="120" placeholder="you@example.com" />
-          </div>
 
           <!-- Horse photo upload -->
           <div class="pc-field">
@@ -162,8 +150,8 @@
 
           <!-- Palette picker (choose up to 3) -->
           <div class="pc-field">
-            <span class="pc-label" id="pc-palette-label">Preferred Background Palette <span class="pc-req">*</span></span>
-            <p class="pc-help">Choose up to three. Tap again to deselect.</p>
+            <span class="pc-label" id="pc-palette-label">Preferred Background Palette <span class="pc-optional">(optional)</span></span>
+            <p class="pc-help">Choose up to three, or leave it to the artist. Tap again to deselect.</p>
             <div class="pc-palette" role="listbox" aria-labelledby="pc-palette-label" aria-multiselectable="true" id="pcPalette">
               <!-- Swatches injected by JS from a shared config so order/colours are easy to tune. -->
             </div>
@@ -197,7 +185,7 @@
             <span class="pc-label">Size <span class="pc-req">*</span></span>
             <div class="pc-choice-row pc-choice-row-sizes" role="radiogroup" aria-label="Size">
               <label class="pc-choice">
-                <input type="radio" name="size" value="60 × 90 cm ($265 USD)" required />
+                <input type="radio" name="size" value="60x90" data-label="60 × 90 cm" data-cents="26500" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-s" aria-hidden="true"></span>
                   <span class="pc-choice-label">60 × 90 cm</span>
@@ -206,7 +194,7 @@
                 </span>
               </label>
               <label class="pc-choice">
-                <input type="radio" name="size" value="80 × 120 cm ($395 USD)" required />
+                <input type="radio" name="size" value="80x120" data-label="80 × 120 cm" data-cents="39500" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-m" aria-hidden="true"></span>
                   <span class="pc-choice-label">80 × 120 cm</span>
@@ -215,7 +203,7 @@
                 </span>
               </label>
               <label class="pc-choice">
-                <input type="radio" name="size" value="100 × 150 cm ($545 USD)" required />
+                <input type="radio" name="size" value="100x150" data-label="100 × 150 cm" data-cents="54500" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-l" aria-hidden="true"></span>
                   <span class="pc-choice-label">100 × 150 cm</span>
@@ -267,12 +255,13 @@
             <textarea id="pc-notes" name="notes" class="pc-input pc-textarea" rows="4" maxlength="800" placeholder="Markings, movement, meaning, deadlines — anything that matters to you."></textarea>
           </div>
 
-          <!-- Submit -->
+          <!-- Submit: adds the print to the bag, then the bag's Checkout takes payment -->
           <button type="submit" id="pcSubmit" class="pc-submit">
-            <span class="pc-submit-label">Send Enquiry</span>
+            <span class="pc-submit-label">Add to Bag</span>
           </button>
 
           <p id="pcError" class="pc-error" role="alert" hidden></p>
+          <p class="pc-help pc-talk-first">Prefer to talk it through first? Email <a href="mailto:info@velvet-valor.com?subject=Private%20commission">info@velvet-valor.com</a>.</p>
         </form>
 
         <!-- Success state -->
@@ -282,9 +271,10 @@
               <polyline points="20 6 9 17 4 12"/>
             </svg>
           </div>
-          <h3>Thank you.</h3>
-          <p>Your enquiry has been sent. We'll be in touch within 48 hours with next steps.</p>
-          <a href="/" class="pc-success-link">Return to Velvet &amp; Valor</a>
+          <h3>Added to your bag.</h3>
+          <p>Your commission is waiting in your bag. Check out whenever you're ready.</p>
+          <a href="/checkout" class="pc-submit pc-success-checkout" id="pcCheckoutNow">Checkout Now</a>
+          <button type="button" class="pc-success-link" id="pcStartAnother">Start another commission</button>
         </div>
 
       </div>
@@ -297,6 +287,8 @@
     <p>© Velvet &amp; Valor &middot; <a href="/our-story">Our Story</a> &middot; <a href="/contact">Contact</a></p>
   </footer>
 
-  <script src="/js/private-commissions.js?v=v2026-12-09-pricing" defer></script>
+  <script src="/js/currency.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/private-commissions.js?v=v2026-12-09-order" defer></script>
 </body>
 </html>

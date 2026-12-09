@@ -305,10 +305,13 @@
 /* ── Mobile: stack summary above form ────────────────────── */
 @media (max-width: 900px) {
   .checkout-container {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) so a wide summary row can't push the page past the
+       screen edge on phones (plain 1fr grows to fit its content). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
   .checkout-summary-column {
+    min-width: 0;
     position: static;
     order: -1; /* summary comes first on mobile so customer sees what they're paying for */
   }
@@ -323,6 +326,8 @@
   .checkout-header { margin-bottom: 20px; }
   .checkout-section { margin-bottom: 22px; }
   .checkout-submit { padding: 16px 20px; }
+  /* Keep the back link from colliding with the logo on small phones. */
+  .checkout-back-link { padding: 8px 12px !important; font-size: 0.62rem !important; white-space: nowrap; }
 }
 
 /* ── Promo code input (order summary) ─────────────────────── */

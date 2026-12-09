@@ -1,4 +1,26 @@
 const Stripe = require('stripe');
+
+/** Commission prints store one key set per print: commission_1_size, _photo, ... */
+function commissionKeys(md) {
+  return [1, 2, 3].map((n) => 'commission_' + n + '_').filter((k) => md[k + 'size']);
+}
+function commissionPhotos(md) {
+  const out = [];
+  commissionKeys(md).forEach((k) => {
+    if (md[k + 'photo']) out.push(md[k + 'photo']);
+    if (/^https:/.test(md[k + 'furry_friend'] || '')) out.push(md[k + 'furry_friend']);
+  });
+  return out;
+}
+function commissionNotes(md) {
+  return commissionKeys(md).map((k, i) => [
+    'Print ' + (i + 1) + ': ' + md[k + 'size'],
+    'Palette: ' + (md[k + 'palette'] || "Artist's choice"),
+    'Frame: ' + (md[k + 'frame'] || 'None'),
+    md[k + 'furry_friend'] ? 'Furry friend: yes' : '',
+    md[k + 'notes'] ? 'Notes: ' + md[k + 'notes'] : '',
+  ].filter(Boolean).join(' | ')).join('\n');
+}
 const { requireUser } = require('./_auth');
 
 /**
@@ -60,7 +82,7 @@ module.exports = async (req, res) => {
           {};
         const shipAddr = ship.address || {};
         const md = s.metadata || {};
-        const isCustom = md.order_type === 'custom_portrait';
+        const isCustom = md.order_type === 'custom_portrait' || md.order_type === 'commission';
 
         orders.push({
           id: s.id,
@@ -72,8 +94,8 @@ module.exports = async (req, res) => {
           isCustom,
           product: {
             // Custom and standard checkouts store product fields under different keys.
-            design: isCustom ? (md.case_colour || '') : (md.design || ''),
-            model: isCustom ? (md.iphone_model || '') : (md.model || ''),
+            design: md.order_type === 'custom_portrait' ? (md.case_colour || '') : (md.design || ''),
+            model: md.order_type === 'custom_portrait' ? (md.iphone_model || '') : (md.model || ''),
             finish: md.finish || '',
             sku: md.sku || '',
           },
@@ -81,8 +103,10 @@ module.exports = async (req, res) => {
             ? {
                 horseName: md.horse_name || '',
                 initials: md.initials || '',
-                notes: md.notes || '',
-                photos: [md.photo_url_1, md.photo_url_2].filter(Boolean),
+                notes: md.order_type === 'commission' ? commissionNotes(md) : (md.notes || ''),
+                photos: md.order_type === 'commission'
+                  ? commissionPhotos(md)
+                  : [md.photo_url_1, md.photo_url_2].filter(Boolean),
               }
             : null,
           customer: {
@@ -129,7 +153,7 @@ module.exports = async (req, res) => {
         const ship = pi.shipping || (charge && charge.shipping) || {};
         const shipAddr = ship.address || {};
         const md = pi.metadata || {};
-        const isCustom = md.order_type === 'custom_portrait';
+        const isCustom = md.order_type === 'custom_portrait' || md.order_type === 'commission';
 
         orders.push({
           id: pi.id,
@@ -140,8 +164,8 @@ module.exports = async (req, res) => {
           paymentStatus: 'paid',
           isCustom,
           product: {
-            design: isCustom ? (md.case_colour || '') : (md.design || ''),
-            model: isCustom ? (md.iphone_model || '') : (md.model || ''),
+            design: md.order_type === 'custom_portrait' ? (md.case_colour || '') : (md.design || ''),
+            model: md.order_type === 'custom_portrait' ? (md.iphone_model || '') : (md.model || ''),
             finish: md.finish || '',
             sku: md.sku || '',
           },
@@ -149,8 +173,10 @@ module.exports = async (req, res) => {
             ? {
                 horseName: md.horse_name || '',
                 initials: md.initials || '',
-                notes: md.notes || '',
-                photos: [md.photo_url_1, md.photo_url_2].filter(Boolean),
+                notes: md.order_type === 'commission' ? commissionNotes(md) : (md.notes || ''),
+                photos: md.order_type === 'commission'
+                  ? commissionPhotos(md)
+                  : [md.photo_url_1, md.photo_url_2].filter(Boolean),
               }
             : null,
           customer: {

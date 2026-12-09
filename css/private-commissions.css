@@ -583,6 +583,15 @@ body { color: var(--pc-cream); }
   background: rgba(38, 163, 181, 0.06);
 }
 
+button.pc-success-link { background: transparent; cursor: pointer; }
+.pc-success-checkout {
+  max-width: 360px;
+  margin: 0 auto 16px;
+  text-decoration: none;
+}
+.pc-talk-first { text-align: center; margin-top: 18px; }
+.pc-talk-first a { color: var(--pc-gold); }
+
 /* ── Footer ── */
 .pc-footer {
   padding: 36px 48px;
@@ -744,3 +753,11 @@ body { color: var(--pc-cream); }
   color: var(--pc-cream);
   margin-left: 2px;
 }
+
+/* Phones: the text links don't fit beside the logo and were cut off at the
+   screen edge. Keep the logo and the bag; the logo links home. */
+@media (max-width: 600px) {
+  .nav-actions .nav-link { display: none; }
+}
+/* .pc-form sets display, which beats the hidden attribute without this. */
+.pc-form[hidden], .pc-success[hidden] { display: none; }

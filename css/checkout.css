@@ -415,3 +415,8 @@
 .checkout-summary-discount span:last-child {
   font-weight: 700;
 }
+
+/* iPhone Safari zooms the page when a field under 16px is focused. */
+@media (max-width: 768px) {
+  .checkout-promo-input { font-size: 16px; }
+}

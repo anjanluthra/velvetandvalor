@@ -1395,3 +1395,11 @@ select.form-input {
   .quote-preview img { transform: none !important; }
   .quote-preview { cursor: pointer; }
 }
+
+/* Smallest phones (320px): the nav "Shop Now" button pushed the header past
+   the screen edge, and the form/guide columns couldn't shrink below their
+   content. */
+@media (max-width: 360px) {
+  .nav-actions .btn-primary { display: none; }
+}
+.custom-form, .photo-guide { min-width: 0; max-width: 100%; }

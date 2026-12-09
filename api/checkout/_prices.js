@@ -33,19 +33,59 @@ const COMMISSION_SIZES = {
   '80x120':  { label: '80 × 120 cm',  inches: '31 × 47"', cents: 39500 },
   '100x150': { label: '100 × 150 cm', inches: '39 × 59"', cents: 54500 },
 };
-// Large prints ship rolled in a tube, tracked, separately from cases:
-// charged per print, on top of case shipping when the bag has cases too.
-const COMMISSION_SHIPPING_CENTS = 2500;
+// Print shipping, by destination zone and size (USD cents). Prints ship
+// rolled in a tube, tracked, from the UK. Royal Mail tubes max out at 90 cm,
+// so the 100 x 150 print (rolled along its 100 cm side) goes by courier and
+// costs more. Rough guide rates; framed pieces are quoted separately.
+// Keep in sync with SHIPPING_RATES in js/private-commissions.js.
+const COMMISSION_SHIPPING = {
+  uk:     { '60x90': 1200, '80x120': 1500, '100x150': 2500 },
+  europe: { '60x90': 2500, '80x120': 3000, '100x150': 5500 },
+  usa:    { '60x90': 3500, '80x120': 4000, '100x150': 7500 },
+  uae:    { '60x90': 4000, '80x120': 4500, '100x150': 8000 },
+  world:  { '60x90': 4500, '80x120': 5000, '100x150': 9000 },
+};
+const SHIP_ZONE_LABELS = {
+  uk: 'United Kingdom', europe: 'Europe', usa: 'United States', uae: 'United Arab Emirates', world: 'Rest of world',
+};
+const EUROPE = new Set([
+  'IE', 'DE', 'FR', 'IT', 'ES', 'NL', 'BE', 'AT', 'CH', 'SE', 'NO', 'DK', 'FI', 'PT', 'PL',
+  'CZ', 'GR', 'HU', 'RO', 'BG', 'HR', 'SK', 'SI', 'LT', 'LV', 'EE', 'LU', 'MT', 'CY', 'IS', 'LI', 'MC',
+]);
+/** Shipping zone for an ISO country code, or for a zone id the page sent. */
+function shipZone(countryOrZone) {
+  const v = String(countryOrZone || '').trim();
+  if (COMMISSION_SHIPPING[v.toLowerCase()]) return v.toLowerCase();
+  const c = v.toUpperCase();
+  if (c === 'GB' || c === 'UK' || c === 'GG' || c === 'JE' || c === 'IM') return 'uk';
+  if (c === 'US') return 'usa';
+  if (c === 'AE') return 'uae';
+  if (EUROPE.has(c)) return 'europe';
+  return c.length === 2 ? 'world' : 'uk';
+}
+function commissionShippingCents(sizeId, zone) {
+  const table = COMMISSION_SHIPPING[zone] || COMMISSION_SHIPPING.world;
+  return table[sizeId] || table['100x150'];
+}
 const MAX_COMMISSIONS_PER_ORDER = 3;
+
+// Frame finishes offered for the done-for-you framing service (quoted separately).
+const FRAME_FINISHES = ['Black & Gold', 'Ivory'];
 
 /**
  * Shipping for a priced bag: flat case shipping if it holds any case, plus
- * print shipping per commission.
+ * each print's tube shipping to the destination zone.
  */
-function shippingFor(lines) {
-  const prints = lines.filter((l) => l.collectionId === COMMISSION_ID).length;
+function shippingFor(lines, zone) {
+  const z = shipZone(zone);
+  const prints = lines.filter((l) => l.collectionId === COMMISSION_ID);
   const hasCases = lines.some((l) => l.collectionId !== COMMISSION_ID);
-  return (hasCases ? SHIPPING_CENTS : 0) + prints * COMMISSION_SHIPPING_CENTS;
+  // A framed print travels by private courier, quoted separately with the
+  // frame, so it adds no tube shipping here.
+  return (hasCases ? SHIPPING_CENTS : 0)
+    + prints.reduce((sum, l) => sum + (l.commission && l.commission.framed
+      ? 0
+      : commissionShippingCents(l.commission && l.commission.sizeId, z)), 0);
 }
 
 /** A photo URL we will accept for a commission: https, sane length. */
@@ -91,8 +131,12 @@ module.exports = {
   SHIPPING_CENTS,
   COMMISSION_ID,
   COMMISSION_SIZES,
-  COMMISSION_SHIPPING_CENTS,
+  COMMISSION_SHIPPING,
+  SHIP_ZONE_LABELS,
   MAX_COMMISSIONS_PER_ORDER,
+  FRAME_FINISHES,
+  shipZone,
+  commissionShippingCents,
   shippingFor,
   cleanPhotoUrl,
   CUSTOM_PORTRAIT_CENTS,

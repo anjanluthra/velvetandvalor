@@ -324,8 +324,94 @@
     const sz = selectedSize();
     submitLabel.textContent = sz ? 'Add to Bag — ' + fmtUsd(sz.cents) : 'Add to Bag';
   }
-  sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); }));
+  sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); renderShipping(); }));
+  form.querySelectorAll('input[name="frame"]').forEach((el) => el.addEventListener('change', renderShipping));
   updateSubmitLabel();
+
+  /* ── Shipping calculator ───────────────────────────────────
+     Rough print shipping by region and size (USD cents). Keep in sync with
+     COMMISSION_SHIPPING in api/checkout/_prices.js, which is what checkout
+     actually charges (re-priced from the customer's address). */
+  const SHIPPING_RATES = {
+    uk:     { '60x90': 1200, '80x120': 1500, '100x150': 2500 },
+    europe: { '60x90': 2500, '80x120': 3000, '100x150': 5500 },
+    usa:    { '60x90': 3500, '80x120': 4000, '100x150': 7500 },
+    uae:    { '60x90': 4000, '80x120': 4500, '100x150': 8000 },
+    world:  { '60x90': 4500, '80x120': 5000, '100x150': 9000 },
+  };
+  const ZONE_NAMES = { uk: 'United Kingdom', europe: 'Europe', usa: 'USA', uae: 'UAE', world: 'Rest of world' };
+  const regionBtns = Array.from(document.querySelectorAll('.pc-ship-region'));
+  const shipPrint = document.getElementById('pcShipPrint');
+  const shipLabel = document.getElementById('pcShipLabel');
+  const shipCost  = document.getElementById('pcShipCost');
+  const shipTotal = document.getElementById('pcShipTotal');
+  const shipNote  = document.getElementById('pcShipNote');
+  const shipTable = document.getElementById('pcShipTable');
+  const defaultNote = shipNote ? shipNote.textContent : '';
+
+  // Best first guess from the browser's time zone; the customer can change it.
+  function guessZone() {
+    try {
+      const saved = localStorage.getItem('vv_ship_zone');
+      if (saved && SHIPPING_RATES[saved]) return saved;
+    } catch (e) {}
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz)) return 'uk';
+    if (tz === 'Asia/Dubai') return 'uae';
+    if (/^Europe\//.test(tz)) return 'europe';
+    if (/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Kentucky|Boise)/.test(tz) || /^Pacific\/Honolulu$/.test(tz)) return 'usa';
+    return '';
+  }
+  let zone = guessZone();
+
+  function renderShipping() {
+    regionBtns.forEach((b) => b.setAttribute('aria-checked', b.getAttribute('data-zone') === zone ? 'true' : 'false'));
+    const sz = selectedSize();
+    const framed = !!(new FormData(form)).get('frame');
+    shipPrint.textContent = sz ? fmtUsd(sz.cents) + ' (' + sz.label + ')' : 'Choose a size';
+    shipLabel.textContent = zone ? 'Shipping to ' + ZONE_NAMES[zone] : 'Shipping';
+    if (framed) {
+      shipCost.textContent = 'Quoted with frame';
+      shipTotal.textContent = sz ? fmtUsd(sz.cents) + ' + framing quote' : '—';
+      if (shipNote) shipNote.textContent = 'Framed pieces travel by private courier, packed and insured. You pay for the print now; we email your quote for the frame and delivery within 48 hours.';
+      return;
+    }
+    if (shipNote) shipNote.textContent = defaultNote;
+    if (!zone) { shipCost.textContent = 'Choose a region'; shipTotal.textContent = '—'; return; }
+    if (!sz) {
+      const r = SHIPPING_RATES[zone];
+      shipCost.textContent = fmtUsd(r['60x90']) + '–' + fmtUsd(r['100x150']);
+      shipTotal.textContent = '—';
+      return;
+    }
+    const ship = SHIPPING_RATES[zone][sz.id];
+    shipCost.textContent = fmtUsd(ship);
+    shipTotal.textContent = fmtUsd(sz.cents + ship);
+  }
+
+  regionBtns.forEach((b) => b.addEventListener('click', () => {
+    zone = b.getAttribute('data-zone');
+    try { localStorage.setItem('vv_ship_zone', zone); } catch (e) {}
+    renderShipping();
+  }));
+
+  if (shipTable) {
+    Object.keys(SHIPPING_RATES).forEach((z) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = ZONE_NAMES[z];
+      tr.appendChild(th);
+      ['60x90', '80x120', '100x150'].forEach((id) => {
+        const td = document.createElement('td');
+        td.textContent = fmtUsd(SHIPPING_RATES[z][id]);
+        tr.appendChild(td);
+      });
+      shipTable.appendChild(tr);
+    });
+  }
+  renderShipping();
 
   /* ── Submit → add the commission to the bag ─────────────── */
   form.addEventListener('submit', (e) => {
@@ -391,6 +477,7 @@
       if (furryRemove) furryRemove.click();
       if (furryReveal) furryReveal.hidden = true;
       updateSubmitLabel();
+      renderShipping();
       successEl.hidden = true;
       form.hidden = false;
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });

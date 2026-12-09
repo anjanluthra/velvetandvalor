@@ -170,8 +170,11 @@
       const note = document.querySelector('.checkout-summary-note');
       if (note) {
         note.textContent = bagItems.every((i) => i.collectionId === 'commission')
-          ? 'Commission prints are made to order on fine art paper and ship within 4–6 weeks, rolled in a tube with tracking. Framing is quoted separately.'
+          ? 'Commission prints are made to order on fine art paper and ship within 4–6 weeks, rolled in a tube with tracking. Print shipping is based on your delivery country.'
           : 'Cases ship within 1–2 days. Commission prints are made to order and ship separately within 4–6 weeks, rolled in a tube with tracking.';
+        if (bagItems.some((i) => i.collectionId === 'commission' && i.frame)) {
+          note.textContent += ' Framed pieces are delivered by private courier: we will email your quote for the frame and delivery after you order.';
+        }
       }
     }
   } else {
@@ -211,6 +214,66 @@
   let totalCents = 0;
   let currentPromoCode = ''; // '' = none applied
 
+  /* ── Print shipping follows the delivery country ───────────
+     Commission prints cost different amounts to ship by region. The
+     PaymentIntent starts priced for the region picked in the page's
+     shipping calculator (or the UK), then is re-priced on the server as
+     soon as the Address Element reports a country. Cases-only bags have
+     flat shipping and skip all of this. */
+  const hasPrints = !!(bagItems && bagItems.some((i) => i.collectionId === 'commission'));
+  let shipTo = '';
+  try { shipTo = localStorage.getItem('vv_ship_zone') || ''; } catch (e) {}
+  let pricedShipTo = shipTo;   // what the current PaymentIntent is priced for
+  let currentPiId = '';
+  let shippingUpdate = null;   // in-flight update promise
+  let shipTimer = null;
+
+  function applyPricing(pi) {
+    totalCents = pi.amount;
+    if (pi.items) reconcileBagPrices(pi.items);
+    updateDiscountDisplay(pi);
+    if (typeof pi.shipping === 'number') setText('summaryShipping', fmt(pi.shipping, pi.currency));
+    setText('summaryTotal', fmt(totalCents, pi.currency));
+    submitPriceEl.textContent = fmt(totalCents, pi.currency);
+  }
+
+  function updateShipping(country) {
+    if (!hasPrints || !country || country === pricedShipTo || !currentPiId) return shippingUpdate || Promise.resolve();
+    const run = (async () => {
+      submitBtn.disabled = true;
+      setText('summaryShipping', 'Updating…');
+      try {
+        const res = await fetch('/api/update-shipping', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_intent_id: currentPiId, items: bagItems, promo_code: currentPromoCode, ship_to: country }),
+        });
+        const pi = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(pi.error || 'Could not update shipping');
+        pricedShipTo = country;
+        applyPricing(pi);
+        if (elements && typeof elements.fetchUpdates === 'function') await elements.fetchUpdates();
+      } finally {
+        submitBtn.disabled = false;
+        shippingUpdate = null;
+      }
+    })();
+    shippingUpdate = run;
+    return run;
+  }
+
+  function watchAddress(el) {
+    if (!hasPrints || !el) return;
+    el.on('change', (ev) => {
+      const country = ev && ev.value && ev.value.address && ev.value.address.country;
+      if (!country || country === pricedShipTo) return;
+      clearTimeout(shipTimer);
+      shipTimer = setTimeout(() => {
+        updateShipping(country).catch((err) => showError(err.message || 'Could not update shipping.'));
+      }, 250);
+    });
+  }
+
   async function bootstrap() {
     try {
       // Fetch publishable key
@@ -225,7 +288,7 @@
       const piRes = await fetch('/api/create-payment-intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({}, cart, { promo_code: currentPromoCode })),
+        body: JSON.stringify(Object.assign({}, cart, { promo_code: currentPromoCode, ship_to: pricedShipTo })),
       });
       if (!piRes.ok) {
         const errData = await piRes.json().catch(() => ({}));
@@ -234,6 +297,7 @@
       const pi = await piRes.json();
       totalCents = pi.amount;
       // Persist for the success page + browser back
+      currentPiId = pi.payment_intent_id;
       try {
         sessionStorage.setItem('vvCheckoutPI', pi.payment_intent_id);
       } catch (e) {}
@@ -266,6 +330,7 @@
         fields: { phone: 'auto' },
       });
       addressElement.mount('#addressElement');
+      watchAddress(addressElement);
 
       paymentElement = elements.create('payment', {
         layout: { type: 'tabs', defaultCollapsed: false },
@@ -343,7 +408,7 @@
       const res = await fetch('/api/create-payment-intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({}, cart, { promo_code: raw })),
+        body: JSON.stringify(Object.assign({}, cart, { promo_code: raw, ship_to: pricedShipTo })),
       });
       const pi = await res.json();
       if (!res.ok) {
@@ -357,6 +422,7 @@
       // Success — swap in the new PaymentIntent + remount Elements.
       currentPromoCode = pi.promo_code || raw;
       totalCents = pi.amount;
+      currentPiId = pi.payment_intent_id;
       try { sessionStorage.setItem('vvCheckoutPI', pi.payment_intent_id); } catch (e) {}
 
       if (pi.items) reconcileBagPrices(pi.items);
@@ -390,6 +456,7 @@
         fields: { phone: 'auto' },
       });
       addressElement.mount('#addressElement');
+      watchAddress(addressElement);
       paymentElement = elements.create('payment', {
         layout: { type: 'tabs', defaultCollapsed: false },
         paymentMethodOrder: ['card'],
@@ -434,7 +501,23 @@
     const originalLabel = submitBtn.querySelector('.checkout-submit-label').textContent;
     submitBtn.querySelector('.checkout-submit-label').textContent = 'Processing…';
 
-    const piId = (() => {
+    // Make sure print shipping matches the address before taking payment.
+    if (hasPrints && addressElement) {
+      try {
+        const addr = await addressElement.getValue();
+        const country = addr && addr.value && addr.value.address && addr.value.address.country;
+        clearTimeout(shipTimer);
+        await updateShipping(country);
+        submitBtn.disabled = true;
+      } catch (err) {
+        showError(err.message || 'Could not update shipping. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.querySelector('.checkout-submit-label').textContent = originalLabel;
+        return;
+      }
+    }
+
+    const piId = currentPiId || (() => {
       try { return sessionStorage.getItem('vvCheckoutPI') || ''; } catch (e) { return ''; }
     })();
     const returnUrl = window.location.origin + '/order-success?payment_intent=' + encodeURIComponent(piId);

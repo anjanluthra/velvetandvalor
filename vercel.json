@@ -7,6 +7,7 @@
     { "source": "/api/create-payment-intent", "destination": "/api/checkout/create-payment-intent" },
     { "source": "/api/get-order", "destination": "/api/checkout/get-order" },
     { "source": "/api/stripe-config", "destination": "/api/checkout/stripe-config" },
+    { "source": "/api/update-shipping", "destination": "/api/checkout/update-shipping" },
     { "source": "/api/cron-newsletter", "destination": "/api/cron/newsletter" },
     { "source": "/api/cron-recover", "destination": "/api/cron/recover" },
     { "source": "/products/riders-motto-:slug", "destination": "/riders-motto" },

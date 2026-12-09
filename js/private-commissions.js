@@ -443,6 +443,13 @@
 
     const frame = (new FormData(form)).get('frame') || '';
     const wantsFurry = !!(furryToggle && furryToggle.checked);
+    if (wantsFurry && !uploadedFurryUrl) {
+      const furryUploading = furryStat && /uploading/i.test(furryStat.textContent || '');
+      showError(furryUploading
+        ? 'Your furry friend photo is still uploading. Give it a moment, then try again.'
+        : 'Please upload a photo of your furry friend, or untick the furry friend option.');
+      return;
+    }
     window.vvCart.add({
       collectionId: 'commission',
       sizeId: size.id,
@@ -458,7 +465,7 @@
       frame: frame,
       notes: (notesInput.value || '').trim(),
       furry: wantsFurry,
-      furryPhotoUrl: wantsFurry ? (uploadedFurryUrl || '') : '',
+      furryPhotoUrl: wantsFurry ? uploadedFurryUrl : '',
     });
 
     form.hidden = true;

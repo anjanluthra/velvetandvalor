@@ -151,9 +151,13 @@ function priceCommission(it) {
   if (!photoUrl) {
     throw Object.assign(new Error('no_photo'), { _client: 'A photograph of your horse is required for a commission.' });
   }
-  // Furry friend add-on: charged online at a fixed price. The pet photo can
-  // be uploaded now or sent after ordering.
+  // Furry friend add-on: charged online at a fixed price, and only with a
+  // photo of the pet (the artist needs it to compose the piece).
   const furry = !!it.furry;
+  const furryPhotoUrl = furry ? cleanPhotoUrl(it.furryPhotoUrl) : '';
+  if (furry && !furryPhotoUrl) {
+    throw Object.assign(new Error('no_furry_photo'), { _client: 'Please upload a photo of your furry friend, or untick the furry friend option.' });
+  }
   const cents = size.cents + (furry ? COMMISSION_FURRY_CENTS : 0);
   return {
     collectionId: COMMISSION_ID,
@@ -174,7 +178,7 @@ function priceCommission(it) {
       frame: frame
         ? frame + ' (QUOTE NEEDED: frame + private courier)'
         : 'None (unframed, rolled in a tube)',
-      furryPhotoUrl: furry ? cleanPhotoUrl(it.furryPhotoUrl) : '',
+      furryPhotoUrl,
       furry,
       notes: clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 450),
     },
@@ -195,7 +199,7 @@ function commissionMetadata(lines) {
     md[k + 'photo'] = c.photoUrl;
     md[k + 'palette'] = c.palette;
     md[k + 'frame'] = c.frame;
-    if (c.furry) md[k + 'furry_friend'] = c.furryPhotoUrl || 'yes, paid $65 (photo to follow: ask the customer)';
+    if (c.furry) md[k + 'furry_friend'] = c.furryPhotoUrl;
     if (c.notes) md[k + 'notes'] = c.notes;
   });
   return md;

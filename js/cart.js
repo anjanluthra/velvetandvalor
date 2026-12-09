@@ -55,7 +55,7 @@
     for (var n = 0; n < arr.length; n++) { if (skuOf(arr[n]) === sku) { found = arr[n]; break; } }
     if (found && isCommission(found)) {
       // Same photo + size again: update the brief rather than add a second print.
-      ['palette', 'frame', 'notes', 'furry', 'furryPhotoUrl'].forEach(function (k) { found[k] = item[k]; });
+      ['palette', 'frame', 'notes', 'furry', 'furryPhotoUrl', 'unitAmountCents', 'name', 'design'].forEach(function (k) { if (k in item) found[k] = item[k]; });
     } else if (found) { found.qty = clampQty(clampQty(found.qty) + clampQty(item.qty || 1)); }
     else if (isCommission(item)) {
       arr.push({

@@ -1,8 +1,8 @@
 /* ============================================================
    VELVET & VALOR — Private Commissions
-   Palette picker, photo upload, add the print to the bag.
+   Palette picker, photo upload, add the artwork to the bag.
    Payment happens in the shared on-domain checkout; the server
-   prices each print from its size, never from this page.
+   prices each artwork from its size, never from this page.
    ============================================================ */
 'use strict';
 
@@ -320,10 +320,17 @@
     const el = form.querySelector('input[name="size"]:checked');
     return el ? { id: el.value, label: el.getAttribute('data-label'), cents: Number(el.getAttribute('data-cents')) } : null;
   }
+  // Furry friend add-on price (USD cents). Keep in sync with
+  // COMMISSION_FURRY_CENTS in api/checkout/_prices.js, which is what is charged.
+  const FURRY_CENTS = 6500;
+  function wantsFurryFriend() { return !!(furryToggle && furryToggle.checked); }
+  /** Print price including the furry friend add-on, for display. */
+  function artCents(sz) { return sz.cents + (wantsFurryFriend() ? FURRY_CENTS : 0); }
   function updateSubmitLabel() {
     const sz = selectedSize();
-    submitLabel.textContent = sz ? 'Add to Bag — ' + fmtUsd(sz.cents) : 'Add to Bag';
+    submitLabel.textContent = sz ? 'Add to Bag — ' + fmtUsd(artCents(sz)) : 'Add to Bag';
   }
+  if (furryToggle) furryToggle.addEventListener('change', () => { updateSubmitLabel(); renderShipping(); });
   sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); renderShipping(); }));
   form.querySelectorAll('input[name="frame"]').forEach((el) => el.addEventListener('change', renderShipping));
   updateSubmitLabel();
@@ -369,12 +376,14 @@
     regionBtns.forEach((b) => b.setAttribute('aria-checked', b.getAttribute('data-zone') === zone ? 'true' : 'false'));
     const sz = selectedSize();
     const framed = !!(new FormData(form)).get('frame');
-    shipPrint.textContent = sz ? fmtUsd(sz.cents) + ' (' + sz.label + ')' : 'Choose a size';
+    shipPrint.textContent = sz
+      ? fmtUsd(artCents(sz)) + ' (' + sz.label + (wantsFurryFriend() ? ' + furry friend' : '') + ')'
+      : 'Choose a size';
     shipLabel.textContent = zone ? 'Shipping to ' + ZONE_NAMES[zone] : 'Shipping';
     if (framed) {
       shipCost.textContent = 'Quoted with frame';
-      shipTotal.textContent = sz ? fmtUsd(sz.cents) + ' + framing quote' : '—';
-      if (shipNote) shipNote.textContent = 'Framed pieces travel by private courier, packed and insured. You pay for the print now; we email your quote for the frame and delivery within 48 hours.';
+      shipTotal.textContent = sz ? fmtUsd(artCents(sz)) + ' + framing quote' : '—';
+      if (shipNote) shipNote.textContent = 'Framed pieces travel by private courier, packed and insured. You pay for the artwork now; we email your quote for the frame and delivery within 48 hours.';
       return;
     }
     if (shipNote) shipNote.textContent = defaultNote;
@@ -387,7 +396,7 @@
     }
     const ship = SHIPPING_RATES[zone][sz.id];
     shipCost.textContent = fmtUsd(ship);
-    shipTotal.textContent = fmtUsd(sz.cents + ship);
+    shipTotal.textContent = fmtUsd(artCents(sz) + ship);
   }
 
   regionBtns.forEach((b) => b.addEventListener('click', () => {
@@ -437,12 +446,12 @@
     window.vvCart.add({
       collectionId: 'commission',
       sizeId: size.id,
-      design: 'Abstract horse portrait',
+      design: wantsFurry ? 'Abstract horse portrait + furry friend' : 'Abstract horse portrait',
       model: size.label,
       finish: 'Fine art paper',
       // Display only; checkout re-prices from sizeId on the server.
-      unitAmountCents: size.cents,
-      name: 'Private Commission — ' + size.label,
+      unitAmountCents: size.cents + (wantsFurry ? FURRY_CENTS : 0),
+      name: 'Private Commission — ' + size.label + (wantsFurry ? ' + furry friend' : ''),
       image: uploadedPhotoUrl,
       photoUrl: uploadedPhotoUrl,
       palette: picked.join(', '),

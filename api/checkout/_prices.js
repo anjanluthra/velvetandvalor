@@ -31,7 +31,7 @@ const COMMISSION_ID = 'commission';
 const COMMISSION_SIZES = {
   '60x90':   { label: '60 × 90 cm',   inches: '24 × 35"', cents: 26500 },
   '80x120':  { label: '80 × 120 cm',  inches: '31 × 47"', cents: 39500 },
-  '100x150': { label: '100 × 150 cm', inches: '39 × 59"', cents: 54500 },
+  '100x150': { label: '100 × 150 cm', inches: '39 × 59"', cents: 89500 },
 };
 // Print shipping, by destination zone and size (USD cents). Prints ship
 // rolled in a tube, tracked, from the UK. Royal Mail tubes max out at 90 cm,
@@ -68,6 +68,9 @@ function commissionShippingCents(sizeId, zone) {
   return table[sizeId] || table['100x150'];
 }
 const MAX_COMMISSIONS_PER_ORDER = 3;
+
+// Add-on: a dog or cat composed alongside the horse.
+const COMMISSION_FURRY_CENTS = 6500;
 
 // Frame finishes offered for the done-for-you framing service (quoted separately).
 const FRAME_FINISHES = ['Black & Gold', 'Ivory'];
@@ -134,6 +137,7 @@ module.exports = {
   COMMISSION_SHIPPING,
   SHIP_ZONE_LABELS,
   MAX_COMMISSIONS_PER_ORDER,
+  COMMISSION_FURRY_CENTS,
   FRAME_FINISHES,
   shipZone,
   commissionShippingCents,

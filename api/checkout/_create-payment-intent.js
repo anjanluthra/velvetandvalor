@@ -17,7 +17,7 @@ const Stripe = require('stripe');
 const {
   COLLECTIONS, SHIPPING_CENTS, CUSTOM_PORTRAIT_CENTS,
   COMMISSION_ID, COMMISSION_SIZES, MAX_COMMISSIONS_PER_ORDER,
-  shippingFor, shipZone, cleanPhotoUrl, FRAME_FINISHES,
+  shippingFor, shipZone, cleanPhotoUrl, FRAME_FINISHES, COMMISSION_FURRY_CENTS,
   resolveCollection, clean, clampQty,
 } = require('./_prices');
 
@@ -109,7 +109,7 @@ function priceItems(items, shipTo) {
   const commissionCount = items.filter((it) => it && it.collectionId === COMMISSION_ID).length;
   if (commissionCount > MAX_COMMISSIONS_PER_ORDER) {
     throw Object.assign(new Error('too_many_commissions'), {
-      _client: 'Please order up to ' + MAX_COMMISSIONS_PER_ORDER + ' commission prints at a time.',
+      _client: 'Please order up to ' + MAX_COMMISSIONS_PER_ORDER + ' commissions at a time.',
     });
   }
   const lines = items.map((it) => {
@@ -144,23 +144,27 @@ function priceItems(items, shipTo) {
 function priceCommission(it) {
   const size = COMMISSION_SIZES[it.sizeId];
   if (!size) {
-    throw Object.assign(new Error('bad_size'), { _client: 'Please choose a print size.' });
+    throw Object.assign(new Error('bad_size'), { _client: 'Please choose a size.' });
   }
   const photoUrl = cleanPhotoUrl(it.photoUrl);
   const frame = FRAME_FINISHES.find((f) => f === String(it.frame || '').trim()) || '';
   if (!photoUrl) {
     throw Object.assign(new Error('no_photo'), { _client: 'A photograph of your horse is required for a commission.' });
   }
+  // Furry friend add-on: charged online at a fixed price. The pet photo can
+  // be uploaded now or sent after ordering.
+  const furry = !!it.furry;
+  const cents = size.cents + (furry ? COMMISSION_FURRY_CENTS : 0);
   return {
     collectionId: COMMISSION_ID,
     collection: 'Private Commission',
-    design: 'Abstract horse portrait',
+    design: furry ? 'Abstract horse portrait + furry friend' : 'Abstract horse portrait',
     model: size.label,
     finish: 'Fine art paper',
     image: photoUrl,
     qty: 1,
-    unit_amount_cents: size.cents,
-    amount_cents: size.cents,
+    unit_amount_cents: cents,
+    amount_cents: cents,
     commission: {
       sizeId: it.sizeId,
       size: size.label + ' (' + size.inches + ')',
@@ -169,9 +173,9 @@ function priceCommission(it) {
       framed: !!frame,
       frame: frame
         ? frame + ' (QUOTE NEEDED: frame + private courier)'
-        : 'None (print only, rolled in a tube)',
-      furryPhotoUrl: it.furry ? cleanPhotoUrl(it.furryPhotoUrl) : '',
-      furry: !!it.furry,
+        : 'None (unframed, rolled in a tube)',
+      furryPhotoUrl: furry ? cleanPhotoUrl(it.furryPhotoUrl) : '',
+      furry,
       notes: clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 450),
     },
   };
@@ -191,7 +195,7 @@ function commissionMetadata(lines) {
     md[k + 'photo'] = c.photoUrl;
     md[k + 'palette'] = c.palette;
     md[k + 'frame'] = c.frame;
-    if (c.furry) md[k + 'furry_friend'] = c.furryPhotoUrl || 'yes (photo to follow; cost confirmed separately)';
+    if (c.furry) md[k + 'furry_friend'] = c.furryPhotoUrl || 'yes, paid $65 (photo to follow: ask the customer)';
     if (c.notes) md[k + 'notes'] = c.notes;
   });
   return md;

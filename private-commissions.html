@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-ship" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-09-furry" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -122,7 +122,7 @@
         <p class="pc-intro-body">
           Prefer it framed? We frame your commission in the studio and deliver it by private
           courier, packed and insured, ready to go on the wall. A framed piece is large and heavy,
-          so the frame and courier are quoted for your size and address. Order your print online
+          so the frame and courier are quoted for your size and address. Order your artwork online
           as usual and choose a frame finish; we'll email your framing quote within 48 hours.
         </p>
         <div class="pc-framed-finishes">
@@ -229,28 +229,28 @@
                 </span>
               </label>
               <label class="pc-choice">
-                <input type="radio" name="size" value="100x150" data-label="100 × 150 cm" data-cents="54500" required />
+                <input type="radio" name="size" value="100x150" data-label="100 × 150 cm" data-cents="89500" required />
                 <span class="pc-choice-card pc-size-card">
                   <span class="pc-size-visual pc-size-l" aria-hidden="true"></span>
                   <span class="pc-choice-label">100 × 150 cm</span>
                   <span class="pc-size-hint">39 × 59"</span>
-                  <span class="pc-size-price">$545</span>
+                  <span class="pc-size-price">$895</span>
                 </span>
               </label>
             </div>
-            <p class="pc-help pc-size-note">Prices in USD, printed on fine art paper. Shipping is extra (see the estimate below).</p>
+            <p class="pc-help pc-size-note">Prices in USD, on fine art paper. Shipping is extra (see the estimate below).</p>
           </div>
 
-          <!-- Framing: print only, or the framed done-for-you service (quoted separately) -->
+          <!-- Framing: unframed, or the framed done-for-you service (quoted separately) -->
           <div class="pc-field">
             <span class="pc-label">Framing</span>
-            <p class="pc-help">Framed pieces arrive ready to hang by private courier. You pay for the print now and we email a quote for the frame and delivery. <a href="#pc-framed">How framing works</a></p>
+            <p class="pc-help">Framed pieces arrive ready to hang by private courier. You pay for the artwork now and we email a quote for the frame and delivery. <a href="#pc-framed">How framing works</a></p>
             <div class="pc-choice-row pc-choice-row-frames" role="radiogroup" aria-label="Framing">
               <label class="pc-choice">
                 <input type="radio" name="frame" value="" checked />
                 <span class="pc-choice-card">
                   <span class="pc-choice-swatch pc-frame-none" aria-hidden="true"></span>
-                  <span class="pc-choice-label">Print only</span>
+                  <span class="pc-choice-label">Unframed</span>
                   <span class="pc-size-hint">Rolled in a tube</span>
                 </span>
               </label>
@@ -284,18 +284,18 @@
               <button type="button" class="pc-ship-region" data-zone="world" role="radio" aria-checked="false">Rest of world</button>
             </div>
             <dl class="pc-ship-quote" aria-live="polite">
-              <div><dt>Print</dt><dd id="pcShipPrint">Choose a size</dd></div>
+              <div><dt>Artwork</dt><dd id="pcShipPrint">Choose a size</dd></div>
               <div><dt id="pcShipLabel">Shipping</dt><dd id="pcShipCost">Choose a region</dd></div>
               <div class="pc-ship-total"><dt>Estimated total</dt><dd id="pcShipTotal">—</dd></div>
             </dl>
-            <p class="pc-help pc-ship-note" id="pcShipNote">Prints ship from the UK, rolled in a tube with tracking. Final shipping is confirmed at checkout from your address. Any import duties or taxes are charged by your country on delivery.</p>
+            <p class="pc-help pc-ship-note" id="pcShipNote">Unframed artworks ship from the UK, rolled in a tube with tracking. Final shipping is confirmed at checkout from your address. Any import duties or taxes are charged by your country on delivery.</p>
             <details class="pc-ship-table">
-              <summary>All print shipping rates</summary>
+              <summary>All shipping rates</summary>
               <table>
                 <thead><tr><th scope="col">To</th><th scope="col">60 × 90</th><th scope="col">80 × 120</th><th scope="col">100 × 150</th></tr></thead>
                 <tbody id="pcShipTable"></tbody>
               </table>
-              <p class="pc-help">USD, per print, unframed. Framed pieces travel by private courier and are quoted with the frame.</p>
+              <p class="pc-help">USD, per artwork, unframed. Framed pieces travel by private courier and are quoted with the frame.</p>
             </details>
           </div>
 
@@ -307,8 +307,8 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
               </span>
               <span class="pc-furry-text">
-                <span class="pc-furry-title">Include a furry friend</span>
-                <span class="pc-furry-sub">Dog or cat — composed alongside your horse. <em>Additional cost confirmed in consultation.</em></span>
+                <span class="pc-furry-title">Include a furry friend <span class="pc-furry-price">+$65</span></span>
+                <span class="pc-furry-sub">Dog or cat, composed alongside your horse. Upload their photo now, or send it after you order.</span>
               </span>
             </label>
 
@@ -339,7 +339,7 @@
             <textarea id="pc-notes" name="notes" class="pc-input pc-textarea" rows="4" maxlength="800" placeholder="Markings, movement, meaning, deadlines — anything that matters to you."></textarea>
           </div>
 
-          <!-- Submit: adds the print to the bag, then the bag's Checkout takes payment -->
+          <!-- Submit: adds the artwork to the bag, then the bag's Checkout takes payment -->
           <button type="submit" id="pcSubmit" class="pc-submit">
             <span class="pc-submit-label">Add to Bag</span>
           </button>
@@ -373,6 +373,6 @@
 
   <script src="/js/currency.js"></script>
   <script src="/js/cart.js"></script>
-  <script src="/js/private-commissions.js?v=v2026-12-09-ship" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-09-furry" defer></script>
 </body>
 </html>

@@ -71,7 +71,7 @@ The palette is **navy and parchment, with one teal accent.** Roughly 60% ground 
 
 **Collection backdrops.** When a post features a specific case, the backdrop may pick up that case's colour: Burgundy `#5A1220`, Racing Green `#15301F`, Plum `#4E3747`, Rose `#C69FA0`. Use these for backgrounds only, never for text or buttons.
 
-**Private Commissions** is a sub-brand with a warmer palette: navy `#0A1424`, cream `#F4ECD8`, teal `#26A3B5`, walnut `#3B2518`. Use it only for commissions content.
+**Private Commissions** is a sub-brand with a warmer palette: navy `#0A1424`, cream `#F4ECD8`, teal `#00968f`, walnut `#3B2518`. Use it only for commissions content.
 
 **Don't:**
 - use gold (the website code still names the teal "gold"; it isn't gold)

@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-name3" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-ink1" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -308,16 +308,25 @@
               </span>
               <span class="pc-furry-text">
                 <span class="pc-furry-title">Add your horse's name</span>
-                <span class="pc-furry-sub">Set across the artwork in an editorial serif, in a bold contrast colour chosen to suit your palette.</span>
+                <span class="pc-furry-sub">Set across the artwork in an editorial serif, in a bold colour you choose.</span>
               </span>
             </label>
 
             <div class="pc-furry-reveal pc-name-reveal" id="pcNameReveal" hidden>
               <label class="pc-label" for="pc-horse-name">Name to feature</label>
               <input type="text" id="pc-horse-name" name="horse_name" class="pc-input pc-name-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coco" />
-              <figure class="pc-name-preview">
-                <img src="/images/commission-name-example.webp?v=2" alt="Example commission: Coco, a black horse on a crimson, navy and ivory abstract background, with her name in green capitals" width="600" height="899" loading="lazy" />
-                <figcaption>Example: Coco. Your horse's name is set in the same editorial serif, in a bold contrast colour chosen to suit your palette.</figcaption>
+
+              <!-- Name colour: bold inks, or the artist's choice -->
+              <div class="pc-ink">
+                <span class="pc-label" id="pc-ink-label">Name colour <span class="pc-ink-chosen" id="pcInkChosen">Artist's choice</span></span>
+                <p class="pc-help">Pick a bold colour for the lettering, or leave it to the artist to choose the strongest contrast for your palette.</p>
+                <div class="pc-inks" role="radiogroup" aria-labelledby="pc-ink-label" id="pcInks"></div>
+              </div>
+
+              <figure class="pc-name-preview" id="pcNamePreview">
+                <img src="/images/commission-name-example.webp?v=2" alt="Example commission: Coco, a black horse on a crimson, navy and ivory abstract background, with her name in capitals across the bottom" width="600" height="899" loading="lazy" />
+                <span class="pc-name-ink" id="pcNameInk" aria-hidden="true"></span>
+                <figcaption id="pcNameCaption">Example: Coco, in the artist's choice of colour. Your horse's name is set in the same editorial serif.</figcaption>
               </figure>
             </div>
           </div>
@@ -396,6 +405,6 @@
 
   <script src="/js/currency.js"></script>
   <script src="/js/cart.js"></script>
-  <script src="/js/private-commissions.js?v=v2026-12-10-name3" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-10-ink1" defer></script>
 </body>
 </html>

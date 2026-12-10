@@ -342,6 +342,68 @@
     });
   }
   if (nameInput) nameInput.addEventListener('input', hideError);
+
+  /* ── Name colour: a bold ink for the lettering, or the artist's choice ── */
+  const INKS = [
+    { name: 'Cobalt',      hex: '#0025CC' },
+    { name: 'Ultraviolet', hex: '#5B24B0' },
+    { name: 'Orchid',      hex: '#8E2BAE' },
+    { name: 'Fuchsia',     hex: '#C22A7E' },
+    { name: 'Vermilion',   hex: '#E8463A' },
+    { name: 'Lacquer red', hex: '#B8261E' },
+    { name: 'Paprika',     hex: '#BE5627' },
+    { name: 'Saffron',     hex: '#C47E2B' },
+    { name: 'Mustard',     hex: '#C6A23A' },
+    { name: 'Chartreuse',  hex: '#8BC53F' },
+    { name: 'Fern',        hex: '#62A542' },
+    { name: 'Jade',        hex: '#55B78A' },
+    { name: 'Lagoon',      hex: '#4BA3AE' },
+    { name: 'Petrol',      hex: '#3D8FAE' },
+  ];
+  const inkWrap    = document.getElementById('pcInks');
+  const inkChosen  = document.getElementById('pcInkChosen');
+  const namePrev   = document.getElementById('pcNamePreview');
+  const nameInk    = document.getElementById('pcNameInk');
+  const nameCap    = document.getElementById('pcNameCaption');
+  let pickedInk = null; // null = artist's choice
+
+  function inkLabel() { return pickedInk ? pickedInk.name + ' ' + pickedInk.hex : "Artist's choice"; }
+  function renderInk() {
+    if (!inkWrap) return;
+    inkWrap.querySelectorAll('.pc-inkbtn').forEach((b) => {
+      const on = (b.getAttribute('data-ink') || '') === (pickedInk ? pickedInk.name : '');
+      b.classList.toggle('is-selected', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    if (inkChosen) inkChosen.textContent = pickedInk ? pickedInk.name : "Artist's choice";
+    if (namePrev) namePrev.classList.toggle('has-ink', !!pickedInk);
+    if (nameInk && pickedInk) nameInk.style.setProperty('--ink', pickedInk.hex);
+    if (nameCap) {
+      nameCap.textContent = pickedInk
+        ? 'Example: Coco, in ' + pickedInk.name.toLowerCase() + '. Your horse\'s name is set in the same editorial serif.'
+        : 'Example: Coco, in the artist\'s choice of colour. Your horse\'s name is set in the same editorial serif.';
+    }
+  }
+  if (inkWrap) {
+    [{ name: '', hex: '' }].concat(INKS).forEach((ink) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pc-inkbtn' + (ink.hex ? '' : ' pc-inkbtn--artist');
+      b.setAttribute('role', 'radio');
+      b.setAttribute('data-ink', ink.name);
+      const label = ink.hex ? ink.name : "Artist's choice";
+      b.setAttribute('aria-label', label);
+      b.title = label;
+      if (ink.hex) b.style.setProperty('--ink', ink.hex);
+      b.addEventListener('click', () => {
+        pickedInk = ink.hex ? ink : null;
+        hideError();
+        renderInk();
+      });
+      inkWrap.appendChild(b);
+    });
+    renderInk();
+  }
   sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); renderShipping(); }));
   form.querySelectorAll('input[name="frame"]').forEach((el) => el.addEventListener('change', renderShipping));
   updateSubmitLabel();
@@ -485,6 +547,7 @@
       furry: wantsFurry,
       furryPhotoUrl: wantsFurry ? uploadedFurryUrl : '',
       horseName: horseName,
+      nameColour: horseName ? inkLabel() : '',
     });
 
     form.hidden = true;
@@ -512,6 +575,8 @@
       if (furryRemove) furryRemove.click();
       if (furryReveal) furryReveal.hidden = true;
       if (nameReveal) nameReveal.hidden = true;
+      pickedInk = null;
+      renderInk();
       updateSubmitLabel();
       renderShipping();
       successEl.hidden = true;

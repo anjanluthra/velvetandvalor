@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-jewel2" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-palettes" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -196,11 +196,11 @@
             </div>
           </div>
 
-          <!-- Palette picker (choose up to 3) -->
+          <!-- Palette: one colour story, shown in the artist's own texture -->
           <div class="pc-field">
-            <span class="pc-label" id="pc-palette-label">Preferred Background Palette <span class="pc-optional">(optional)</span></span>
-            <p class="pc-help">Choose up to three, or leave it to the artist. Tap again to deselect.</p>
-            <div class="pc-palette" role="listbox" aria-labelledby="pc-palette-label" aria-multiselectable="true" id="pcPalette">
+            <span class="pc-label" id="pc-palette-label">Background Palette <span class="pc-optional">(optional)</span></span>
+            <p class="pc-help">Choose the colour story for your background, or leave it to the artist.</p>
+            <div class="pc-pals" role="radiogroup" aria-labelledby="pc-palette-label" id="pcPalette">
               <!-- Swatches injected by JS from a shared config so order/colours are easy to tune. -->
             </div>
             <input type="hidden" id="pc-colours" name="colours" value="" />
@@ -373,6 +373,6 @@
 
   <script src="/js/currency.js"></script>
   <script src="/js/cart.js"></script>
-  <script src="/js/private-commissions.js?v=v2026-12-09-furry2" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-10-palettes" defer></script>
 </body>
 </html>

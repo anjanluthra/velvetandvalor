@@ -873,3 +873,99 @@ button.pc-success-link { background: transparent; cursor: pointer; }
 
 /* The deeper jewel teal needs a little lift where small text sits on the hero photo. */
 .pc-hero-copy .pc-eyebrow { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75), 0 0 2px rgba(0, 0, 0, 0.6); }
+
+/* ── Palette stories: round swatches of the artist's own paint texture ── */
+.pc-pals {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 30px 14px;
+  margin-top: 10px;
+}
+.pc-pal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pc-pal-disc {
+  display: block;
+  width: 100%;
+  max-width: 104px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(244, 236, 216, 0.14), 0 12px 26px rgba(0, 0, 0, 0.45);
+  transition: box-shadow 0.35s ease;
+}
+.pc-pal-disc img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pc-pal:hover .pc-pal-disc img { transform: scale(1.08) rotate(-4deg); }
+.pc-pal.is-selected .pc-pal-disc {
+  box-shadow: 0 0 0 3px var(--pc-navy), 0 0 0 4px var(--pc-gold), 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+.pc-pal:focus-visible { outline: none; }
+.pc-pal:focus-visible .pc-pal-disc {
+  box-shadow: 0 0 0 3px var(--pc-navy), 0 0 0 5px var(--pc-cream);
+}
+.pc-pal-name {
+  margin-top: 14px;
+  font-family: var(--pc-font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--pc-cream);
+  transition: color 0.25s ease;
+}
+.pc-pal-tones {
+  margin-top: 6px;
+  max-width: 14ch;
+  font-family: var(--pc-font-sans);
+  font-size: 0.6rem;
+  line-height: 1.55;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pc-cream-faint);
+}
+.pc-pal.is-selected .pc-pal-name { color: var(--pc-gold); }
+.pc-pal-dots { display: flex; gap: 5px; margin-top: 9px; }
+.pc-pal-dots i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(244, 236, 216, 0.18);
+}
+
+/* Phones: one swipeable row, like an editorial colour strip. */
+@media (max-width: 600px) {
+  .pc-pals {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    margin: 10px -24px 0;
+    padding: 6px 24px 12px;
+    scrollbar-width: none;
+  }
+  .pc-pals::-webkit-scrollbar { display: none; }
+  .pc-pal { flex: 0 0 92px; scroll-snap-align: start; }
+  .pc-pal-disc { max-width: 88px; }
+  .pc-pal-name { font-size: 0.92rem; }
+  .pc-pal-dots i { width: 8px; height: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-pal-disc img { transition: none; }
+  .pc-pal:hover .pc-pal-disc img { transform: none; }
+}

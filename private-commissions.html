@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-ink1" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-ink2" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -314,7 +314,9 @@
 
             <div class="pc-furry-reveal pc-name-reveal" id="pcNameReveal" hidden>
               <label class="pc-label" for="pc-horse-name">Name to feature</label>
-              <input type="text" id="pc-horse-name" name="horse_name" class="pc-input pc-name-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coco" />
+              <p class="pc-help" id="pc-name-help">Short names and nicknames look best, ideally 5–6 letters, so the lettering can run large and bold across the artwork.</p>
+              <input type="text" id="pc-horse-name" name="horse_name" class="pc-input pc-name-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coco" aria-describedby="pc-name-help pc-name-length" />
+              <p class="pc-name-length" id="pc-name-length" aria-live="polite" hidden></p>
 
               <!-- Name colour: bold inks, or the artist's choice -->
               <div class="pc-ink">
@@ -405,6 +407,6 @@
 
   <script src="/js/currency.js"></script>
   <script src="/js/cart.js"></script>
-  <script src="/js/private-commissions.js?v=v2026-12-10-ink1" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-10-ink2" defer></script>
 </body>
 </html>

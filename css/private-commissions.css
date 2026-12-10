@@ -1080,3 +1080,15 @@ button.pc-success-link { background: transparent; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .pc-inkbtn, .pc-name-ink { transition: none; }
 }
+
+/* Short-name guidance */
+.pc-name-reveal #pc-name-help { margin: 4px 0 10px; max-width: 420px; }
+.pc-name-length {
+  margin: 8px 0 0;
+  max-width: 420px;
+  font-family: var(--pc-font-serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--pc-gold);
+}

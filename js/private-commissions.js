@@ -343,6 +343,18 @@
   }
   if (nameInput) nameInput.addEventListener('input', hideError);
 
+  /* Gentle nudge towards a short name: long ones have to be set smaller. */
+  const nameLength = document.getElementById('pc-name-length');
+  function renderNameLength() {
+    if (!nameLength || !nameInput) return;
+    const n = cleanName(nameInput.value).replace(/\s/g, '').length;
+    nameLength.hidden = n <= 6;
+    nameLength.textContent = n > 6
+      ? n + " letters. Longer names are set smaller across the artwork, so a nickname often looks more striking."
+      : '';
+  }
+  if (nameInput) nameInput.addEventListener('input', renderNameLength);
+
   /* ── Name colour: a bold ink for the lettering, or the artist's choice ── */
   const INKS = [
     { name: 'Cobalt',      hex: '#0025CC' },
@@ -577,6 +589,7 @@
       if (nameReveal) nameReveal.hidden = true;
       pickedInk = null;
       renderInk();
+      renderNameLength();
       updateSubmitLabel();
       renderShipping();
       successEl.hidden = true;

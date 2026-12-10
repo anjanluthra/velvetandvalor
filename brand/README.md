@@ -26,7 +26,7 @@ This is the single reference for anything that carries the Velvet & Valor name: 
 | Noble Steed | **$48**, ten colourways |
 | The Rider's Motto | **$40**, seven colourways |
 | Custom Portrait case | **from $73**, designed in 1–2 days |
-| Private Commissions | **from $265** on fine art paper (60×90 $265, 80×120 $395, 100×150 $895; furry friend +$65), plus shipping; framing quoted separately; one of one, 4–6 weeks |
+| Private Commissions | **from $265** on fine art paper (60×90 $265, 80×120 $395, 100×150 $895; furry friend +$65), plus shipping; framing quoted separately; one of one, ships within 7 days |
 | First-order offer | **FIRST10** for 10% off |
 | Product | Drop-tested, non-flex polycarbonate, premium glossy finish, MagSafe compatible, iPhone 12–18 |
 

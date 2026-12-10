@@ -277,7 +277,7 @@
             try { window.vvCart.clear(); } catch (e) {}
           }
           if (data.is_commission) {
-            setText('successShippingNote', 'Your commission is now in the studio. We will email you if we need any more reference, and your artwork ships within 4\u20136 weeks. Framing can be arranged separately: just reply to your confirmation email.');
+            setText('successShippingNote', 'Your commission is now in the studio. We will email you if we need any more reference, and your artwork ships within 7 days. Framing can be arranged separately: just reply to your confirmation email.');
           }
           var totalDisplay = formatMoney(data.total, data.currency);
           if (!totalDisplay) throw new Error('No total returned');

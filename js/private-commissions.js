@@ -12,7 +12,7 @@
      the artist paints, shown as a swatch of her own palette-knife texture
      recoloured (images/palettes/*.webp). One choice, or the artist's. */
   const PALETTES = [
-    { id: 'artists-choice',   name: "Artist's choice",  tones: 'Matched to your horse', dots: [] },
+    { id: 'artists-choice',   name: "Artist's choice",  tones: 'Matched to your horse', dots: [], icon: 'artists-choice-brush.svg' },
     { id: 'heritage-crimson', name: 'Heritage crimson', tones: 'Ivory · crimson · ink navy · gold', dots: ['#f1ebe0', '#8c1c2e', '#24365a', '#c9a052'] },
     { id: 'midnight-plum',    name: 'Midnight plum',    tones: 'Pearl · navy · plum · blush', dots: ['#ece7e2', '#2c3f63', '#6a2c48', '#c99a9c'] },
     { id: 'rose-champagne',   name: 'Rose champagne',   tones: 'Champagne · blush · rose · bronze', dots: ['#f3e8dd', '#d9aea6', '#b8807d', '#b98a4c'] },
@@ -64,7 +64,8 @@
     const disc = document.createElement('span');
     disc.className = 'pc-pal-disc';
     const img = document.createElement('img');
-    img.src = '/images/palettes/' + p.id + '.webp?v=2';
+    if (p.icon) disc.classList.add('pc-pal-disc--icon');
+    img.src = p.icon ? '/images/palettes/' + p.icon : '/images/palettes/' + p.id + '.webp?v=2';
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';

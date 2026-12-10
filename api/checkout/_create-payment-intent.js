@@ -181,6 +181,8 @@ function priceCommission(it) {
       furryPhotoUrl,
       furry,
       notes: clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 450),
+      // Name set across the artwork, if the customer asked for one.
+      horseName: clean(String(it.horseName || '').replace(/[^\p{L}\p{N} '’.&-]/gu, '').replace(/\s+/g, ' ').trim(), 16),
     },
   };
 }
@@ -200,6 +202,7 @@ function commissionMetadata(lines) {
     md[k + 'palette'] = c.palette;
     md[k + 'frame'] = c.frame;
     if (c.furry) md[k + 'furry_friend'] = c.furryPhotoUrl;
+    if (c.horseName) md[k + 'name_on_art'] = c.horseName;
     if (c.notes) md[k + 'notes'] = c.notes;
   });
   return md;

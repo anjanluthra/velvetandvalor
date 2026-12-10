@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-jewel2" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-10-name3" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c"></script>
@@ -196,11 +196,11 @@
             </div>
           </div>
 
-          <!-- Palette picker (choose up to 3) -->
+          <!-- Palette: one colour story, shown in the artist's own texture -->
           <div class="pc-field">
-            <span class="pc-label" id="pc-palette-label">Preferred Background Palette <span class="pc-optional">(optional)</span></span>
-            <p class="pc-help">Choose up to three, or leave it to the artist. Tap again to deselect.</p>
-            <div class="pc-palette" role="listbox" aria-labelledby="pc-palette-label" aria-multiselectable="true" id="pcPalette">
+            <span class="pc-label" id="pc-palette-label">Background Palette <span class="pc-optional">(optional)</span></span>
+            <p class="pc-help">Choose the colour story for your background, or leave it to the artist.</p>
+            <div class="pc-pals" role="radiogroup" aria-labelledby="pc-palette-label" id="pcPalette">
               <!-- Swatches injected by JS from a shared config so order/colours are easy to tune. -->
             </div>
             <input type="hidden" id="pc-colours" name="colours" value="" />
@@ -299,6 +299,29 @@
             </details>
           </div>
 
+          <!-- Horse's name, set across the artwork in an editorial serif (optional) -->
+          <div class="pc-field">
+            <label class="pc-furry-toggle" for="pc-add-name">
+              <input type="checkbox" id="pc-add-name" name="add_name" />
+              <span class="pc-furry-check" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span class="pc-furry-text">
+                <span class="pc-furry-title">Add your horse's name</span>
+                <span class="pc-furry-sub">Set across the artwork in an editorial serif, in a bold contrast colour chosen to suit your palette.</span>
+              </span>
+            </label>
+
+            <div class="pc-furry-reveal pc-name-reveal" id="pcNameReveal" hidden>
+              <label class="pc-label" for="pc-horse-name">Name to feature</label>
+              <input type="text" id="pc-horse-name" name="horse_name" class="pc-input pc-name-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Coco" />
+              <figure class="pc-name-preview">
+                <img src="/images/commission-name-example.webp?v=2" alt="Example commission: Coco, a black horse on a crimson, navy and ivory abstract background, with her name in green capitals" width="600" height="899" loading="lazy" />
+                <figcaption>Example: Coco. Your horse's name is set in the same editorial serif, in a bold contrast colour chosen to suit your palette.</figcaption>
+              </figure>
+            </div>
+          </div>
+
           <!-- Furry friend add-on (optional) -->
           <div class="pc-field">
             <label class="pc-furry-toggle" for="pc-add-furry">
@@ -373,6 +396,6 @@
 
   <script src="/js/currency.js"></script>
   <script src="/js/cart.js"></script>
-  <script src="/js/private-commissions.js?v=v2026-12-09-furry2" defer></script>
+  <script src="/js/private-commissions.js?v=v2026-12-10-name3" defer></script>
 </body>
 </html>

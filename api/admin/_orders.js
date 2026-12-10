@@ -18,6 +18,7 @@ function commissionNotes(md) {
     'Palette: ' + (md[k + 'palette'] || "Artist's choice"),
     'Frame: ' + (md[k + 'frame'] || 'None'),
     md[k + 'furry_friend'] ? 'Furry friend: yes' : '',
+    md[k + 'name_on_art'] ? 'Name on art: ' + md[k + 'name_on_art'] : '',
     md[k + 'notes'] ? 'Notes: ' + md[k + 'notes'] : '',
   ].filter(Boolean).join(' | ')).join('\n');
 }

@@ -8,23 +8,21 @@
 
 (function () {
   /* ── Palette config ──────────────────────────────────────
-     Keep the list focused — 10 options reads as "editorial curation";
-     a 20-swatch dump reads as a hardware store colour chart. These lean
-     into Kate's brand palette (navy, teal, umber, gold, cream) plus a
-     few atmospheric companions. Tweak freely in one place. */
-  const PALETTE = [
-    { name: 'Midnight Navy',    hex: '#0a1424' },
-    { name: 'Deep Teal',        hex: '#0c3b3b' },
-    { name: 'Azure Blue',       hex: '#2f5a8c' },
-    { name: 'Charcoal',         hex: '#2a2a2d' },
-    { name: 'Warm Umber',       hex: '#8a4e2b' },
-    { name: 'Antique Gold',     hex: '#c8a45c' },
-    { name: 'Ivory',            hex: '#f0e6ce' },
-    { name: 'Chestnut',         hex: '#6b2f1a' },
-    { name: 'Burgundy',         hex: '#6b1a2c' },
-    { name: 'Dusty Rose',       hex: '#b58a86' },
+     Colour stories, not single colours: each is the 3–4 tone background
+     the artist paints, shown as a swatch of her own palette-knife texture
+     recoloured (images/palettes/*.webp). One choice, or the artist's. */
+  const PALETTES = [
+    { id: 'artists-choice',   name: "Artist's choice",  tones: 'Matched to your horse', dots: [], icon: 'artists-choice-brush-mono.svg' },
+    { id: 'heritage-crimson', name: 'Heritage crimson', tones: 'Ivory · crimson · ink navy · gold', dots: ['#f1ebe0', '#8c1c2e', '#24365a', '#c9a052'] },
+    { id: 'midnight-plum',    name: 'Midnight plum',    tones: 'Pearl · navy · plum · blush', dots: ['#ece7e2', '#2c3f63', '#6a2c48', '#c99a9c'] },
+    { id: 'rose-champagne',   name: 'Rose champagne',   tones: 'Champagne · blush · rose · bronze', dots: ['#f3e8dd', '#d9aea6', '#b8807d', '#b98a4c'] },
+    { id: 'jewel-teal',       name: 'Jewel teal',       tones: 'Ivory · teal · emerald · gold', dots: ['#efe9dd', '#00706b', '#0f4a42', '#c9a052'] },
+    { id: 'oxblood-noir',     name: 'Oxblood noir',     tones: 'Bone · oxblood · ink · gold', dots: ['#e9e3da', '#4c1424', '#1b1a1c', '#c9a052'] },
+    { id: 'riviera-blue',     name: 'Riviera blue',     tones: 'Chalk · navy · cornflower · sky', dots: ['#f3f0ea', '#22375c', '#6f8fbf', '#a9bfd8'] },
+    { id: 'country-estate',   name: 'Country estate',   tones: 'Cream · hunter · sage · brass', dots: ['#eee7d6', '#2f4a3a', '#93a58c', '#b08a48'] },
+    { id: 'desert-sands',     name: 'Desert sands',     tones: 'Ivory · sand · terracotta · umber', dots: ['#f1e8d8', '#cdb38a', '#b46a45', '#6a4430'] },
+    { id: 'lavender-mist',    name: 'Lavender mist',    tones: 'Pearl · lilac · dove · plum', dots: ['#efebee', '#a993bf', '#9a97a0', '#5b3150'] },
   ];
-  const MAX_PICKS = 3;
 
   const form        = document.getElementById('pcForm');
   if (!form) return;
@@ -53,65 +51,64 @@
   const furryStat   = document.getElementById('pcFurryStatus');
   let uploadedFurryUrl = null;
 
-  /* ── Palette picker ─────────────────────────────────────── */
-  const picked = []; // ordered list of swatch names
-  PALETTE.forEach((p) => {
+  /* ── Palette picker: one colour story (or the artist's choice) ── */
+  const picked = []; // holds at most one palette name
+  PALETTES.forEach((p) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'pc-swatch';
-    btn.setAttribute('role', 'option');
-    btn.setAttribute('aria-selected', 'false');
+    btn.className = 'pc-pal';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', 'false');
     btn.setAttribute('data-colour', p.name);
 
-    const colour = document.createElement('span');
-    colour.className = 'pc-swatch-colour';
-    colour.style.background = p.hex;
-    btn.appendChild(colour);
+    const disc = document.createElement('span');
+    disc.className = 'pc-pal-disc';
+    const img = document.createElement('img');
+    if (p.icon) disc.classList.add('pc-pal-disc--icon');
+    img.src = p.icon ? '/images/palettes/' + p.icon : '/images/palettes/' + p.id + '.webp?v=2';
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.width = 180; img.height = 180;
+    disc.appendChild(img);
+    btn.appendChild(disc);
 
     const name = document.createElement('span');
-    name.className = 'pc-swatch-name';
+    name.className = 'pc-pal-name';
     name.textContent = p.name;
     btn.appendChild(name);
 
-    const pick = document.createElement('span');
-    pick.className = 'pc-swatch-pick';
-    pick.setAttribute('aria-hidden', 'true');
-    pick.textContent = '';
-    btn.appendChild(pick);
+    // The colour story as small paint dots; "Artist's choice" gets a line of text.
+    const tones = document.createElement('span');
+    tones.className = p.dots.length ? 'pc-pal-dots' : 'pc-pal-tones';
+    tones.setAttribute('aria-hidden', 'true');
+    if (p.dots.length) {
+      p.dots.forEach((hex) => {
+        const dot = document.createElement('i');
+        dot.style.background = hex;
+        tones.appendChild(dot);
+      });
+    } else {
+      tones.textContent = p.tones;
+    }
+    btn.appendChild(tones);
 
+    btn.setAttribute('aria-label', p.name + ': ' + p.tones);
     btn.addEventListener('click', () => {
-      const idx = picked.indexOf(p.name);
-      if (idx >= 0) {
-        picked.splice(idx, 1);
-      } else if (picked.length < MAX_PICKS) {
-        picked.push(p.name);
-      } else {
-        // At the cap — flash the error briefly instead of a silent no-op.
-        showError('Please choose at most ' + MAX_PICKS + ' colours.');
-        return;
-      }
+      const already = picked[0] === p.name;
+      picked.length = 0;
+      if (!already) picked.push(p.name);
       hideError();
       renderPalette();
     });
-
     palette.appendChild(btn);
   });
 
   function renderPalette() {
-    const nodes = palette.querySelectorAll('.pc-swatch');
-    nodes.forEach((n) => {
-      const colour = n.getAttribute('data-colour');
-      const idx = picked.indexOf(colour);
-      n.classList.toggle('is-selected', idx >= 0);
-      n.setAttribute('aria-selected', idx >= 0 ? 'true' : 'false');
-      n.querySelector('.pc-swatch-pick').textContent = idx >= 0 ? String(idx + 1) : '';
-      // Dim the unpicked ones once we've hit the cap, so the UI signals the limit.
-      const atCap = picked.length >= MAX_PICKS;
-      if (atCap && idx < 0) {
-        n.setAttribute('aria-disabled', 'true');
-      } else {
-        n.removeAttribute('aria-disabled');
-      }
+    palette.querySelectorAll('.pc-pal').forEach((n) => {
+      const on = picked[0] === n.getAttribute('data-colour');
+      n.classList.toggle('is-selected', on);
+      n.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     coloursInp.value = picked.join(', ');
   }
@@ -331,6 +328,20 @@
     submitLabel.textContent = sz ? 'Add to Bag — ' + fmtUsd(artCents(sz)) : 'Add to Bag';
   }
   if (furryToggle) furryToggle.addEventListener('change', () => { updateSubmitLabel(); renderShipping(); });
+
+  /* ── Horse's name: set by the artist in her editorial serif ── */
+  const nameToggle  = document.getElementById('pc-add-name');
+  const nameReveal  = document.getElementById('pcNameReveal');
+  const nameInput   = document.getElementById('pc-horse-name');
+  function cleanName(v) { return String(v || '').replace(/[^\p{L}\p{N} '’.&-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+  if (nameToggle && nameReveal) {
+    nameToggle.addEventListener('change', () => {
+      nameReveal.hidden = !nameToggle.checked;
+      hideError();
+      if (nameToggle.checked && nameInput) nameInput.focus({ preventScroll: true });
+    });
+  }
+  if (nameInput) nameInput.addEventListener('input', hideError);
   sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); renderShipping(); }));
   form.querySelectorAll('input[name="frame"]').forEach((el) => el.addEventListener('change', renderShipping));
   updateSubmitLabel();
@@ -442,6 +453,13 @@
     }
 
     const frame = (new FormData(form)).get('frame') || '';
+    const wantsName = !!(nameToggle && nameToggle.checked);
+    const horseName = wantsName ? cleanName(nameInput && nameInput.value) : '';
+    if (wantsName && !horseName) {
+      showError("Please type your horse's name, or untick the name option.");
+      if (nameInput) nameInput.focus();
+      return;
+    }
     const wantsFurry = !!(furryToggle && furryToggle.checked);
     if (wantsFurry && !uploadedFurryUrl) {
       const furryUploading = furryStat && /uploading/i.test(furryStat.textContent || '');
@@ -466,6 +484,7 @@
       notes: (notesInput.value || '').trim(),
       furry: wantsFurry,
       furryPhotoUrl: wantsFurry ? uploadedFurryUrl : '',
+      horseName: horseName,
     });
 
     form.hidden = true;
@@ -492,6 +511,7 @@
       if (photoRemove) photoRemove.click();
       if (furryRemove) furryRemove.click();
       if (furryReveal) furryReveal.hidden = true;
+      if (nameReveal) nameReveal.hidden = true;
       updateSubmitLabel();
       renderShipping();
       successEl.hidden = true;

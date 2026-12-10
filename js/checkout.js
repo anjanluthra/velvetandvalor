@@ -46,6 +46,7 @@
               notes: i.notes || '',
               furry: !!i.furry,
               furryPhotoUrl: i.furryPhotoUrl || '',
+              horseName: i.horseName || '',
             } : {}),
           }));
         }

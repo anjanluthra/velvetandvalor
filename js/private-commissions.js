@@ -329,21 +329,11 @@
   }
   if (furryToggle) furryToggle.addEventListener('change', () => { updateSubmitLabel(); renderShipping(); });
 
-  /* ── Horse's name: live preview over the example artwork ── */
+  /* ── Horse's name: set by the artist in her editorial serif ── */
   const nameToggle  = document.getElementById('pc-add-name');
   const nameReveal  = document.getElementById('pcNameReveal');
   const nameInput   = document.getElementById('pc-horse-name');
-  const nameOverlay = document.getElementById('pcNameOverlay');
   function cleanName(v) { return String(v || '').replace(/[^\p{L}\p{N} '’.&-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
-  function renderName() {
-    const n = cleanName(nameInput && nameInput.value);
-    if (nameOverlay) {
-      nameOverlay.textContent = (n || 'Coco').toUpperCase();
-      // Size to the artwork's width (cqw), stepping down for long names.
-      const len = Math.max(4, (n || 'Coco').length);
-      nameOverlay.style.fontSize = 'min(19cqw, ' + Math.round(128 / len) + 'cqw)';
-    }
-  }
   if (nameToggle && nameReveal) {
     nameToggle.addEventListener('change', () => {
       nameReveal.hidden = !nameToggle.checked;
@@ -351,8 +341,7 @@
       if (nameToggle.checked && nameInput) nameInput.focus({ preventScroll: true });
     });
   }
-  if (nameInput) nameInput.addEventListener('input', () => { hideError(); renderName(); });
-  renderName();
+  if (nameInput) nameInput.addEventListener('input', hideError);
   sizeInputs.forEach((el) => el.addEventListener('change', () => { hideError(); updateSubmitLabel(); renderShipping(); }));
   form.querySelectorAll('input[name="frame"]').forEach((el) => el.addEventListener('change', renderShipping));
   updateSubmitLabel();
@@ -523,7 +512,6 @@
       if (furryRemove) furryRemove.click();
       if (furryReveal) furryReveal.hidden = true;
       if (nameReveal) nameReveal.hidden = true;
-      renderName();
       updateSubmitLabel();
       renderShipping();
       successEl.hidden = true;

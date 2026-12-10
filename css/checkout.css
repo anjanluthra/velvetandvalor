@@ -96,6 +96,42 @@
 }
 #checkoutEmail::placeholder { color: rgba(255, 255, 255, 0.35); }
 
+/* How did you hear about us? (required) */
+.checkout-source { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
+.checkout-source legend { padding: 0; }
+.checkout-source-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.checkout-source-option { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.checkout-source-option input {
+  position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none;
+}
+.checkout-source-option span {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+  background: #071428; border: 1px solid rgba(212, 175, 55, 0.22); border-radius: 999px;
+  color: var(--cream, #FFFFFF); font-family: var(--font-sans); font-size: 0.9375rem;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+@media (hover: hover) {
+  .checkout-source-option:hover span { border-color: var(--gold, #00968f); }
+}
+.checkout-source-option input:focus-visible + span { box-shadow: 0 0 0 3px rgba(0, 150, 143, 0.35); }
+.checkout-source-option input:checked + span {
+  border-color: var(--gold, #00968f); background: rgba(0, 150, 143, 0.18);
+  box-shadow: inset 0 0 0 1px var(--gold, #00968f);
+}
+.checkout-source.is-invalid .checkout-source-option span { border-color: #e0786b; }
+.checkout-source-other { margin-top: 10px; }
+#checkoutSourceOther {
+  width: 100%; padding: 14px 16px; background: #071428;
+  border: 1px solid rgba(212, 175, 55, 0.22); color: var(--cream, #FFFFFF);
+  font-family: var(--font-sans); font-size: 16px; outline: none; border-radius: 6px; box-sizing: border-box;
+}
+#checkoutSourceOther:focus { border-color: var(--gold, #D4AF37); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
+#checkoutSourceOther::placeholder { color: rgba(255, 255, 255, 0.35); }
+.checkout-source-other[hidden] { display: none; }
+@media (max-width: 360px) {
+  .checkout-source-option span { padding: 0 14px; font-size: 0.875rem; }
+}
+
 .checkout-payment-note {
   display: flex;
   align-items: center;

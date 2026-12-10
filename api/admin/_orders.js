@@ -12,6 +12,19 @@ function commissionPhotos(md) {
   });
   return out;
 }
+// "How did you hear about us?" — PaymentIntent metadata (on-site checkout)
+// or the Stripe-hosted checkout's dropdown custom field.
+const SOURCE_LABELS = { wordofmouth: 'Word of mouth', instagram: 'Instagram', blog: 'Blog', other: 'Other' };
+function heardAbout(md, session) {
+  if (md && md.heard_about_us) {
+    return md.heard_about_us + (md.heard_about_us_other ? ' (' + md.heard_about_us_other + ')' : '');
+  }
+  const f = session && Array.isArray(session.custom_fields)
+    ? session.custom_fields.find((x) => x.key === 'heardaboutus') : null;
+  const v = f && f.dropdown && f.dropdown.value;
+  return v ? (SOURCE_LABELS[v] || v) : '';
+}
+
 function commissionNotes(md) {
   return commissionKeys(md).map((k, i) => [
     'Artwork ' + (i + 1) + ': ' + md[k + 'size'],
@@ -93,6 +106,7 @@ module.exports = async (req, res) => {
           refunded,
           paymentStatus: s.payment_status,
           isCustom,
+          heardAbout: heardAbout(md, s),
           product: {
             // Custom and standard checkouts store product fields under different keys.
             design: md.order_type === 'custom_portrait' ? (md.case_colour || '') : (md.design || ''),
@@ -164,6 +178,7 @@ module.exports = async (req, res) => {
           refunded: charge ? charge.amount_refunded || 0 : 0,
           paymentStatus: 'paid',
           isCustom,
+          heardAbout: heardAbout(md, null),
           product: {
             design: md.order_type === 'custom_portrait' ? (md.case_colour || '') : (md.design || ''),
             model: md.order_type === 'custom_portrait' ? (md.iphone_model || '') : (md.model || ''),

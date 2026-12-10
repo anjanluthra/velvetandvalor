@@ -12,6 +12,49 @@
   const submitPriceEl = document.getElementById('checkoutSubmitPrice');
   const errorEl = document.getElementById('checkoutError');
   const emailInput = document.getElementById('checkoutEmail');
+  const sourceBox = document.getElementById('checkoutSource');
+  const sourceOtherWrap = document.getElementById('checkoutSourceOtherWrap');
+  const sourceOtherInput = document.getElementById('checkoutSourceOther');
+
+  function selectedSource() {
+    const r = form.querySelector('input[name="heard_about_us"]:checked');
+    return r ? r.value : '';
+  }
+  if (sourceBox) {
+    sourceBox.addEventListener('change', () => {
+      const v = selectedSource();
+      sourceBox.classList.remove('is-invalid');
+      if (sourceOtherWrap) sourceOtherWrap.hidden = v !== 'Other';
+      if (v === 'Other' && sourceOtherInput) sourceOtherInput.focus();
+    });
+  }
+
+  // Save the answer on the PaymentIntent before paying. A bad answer stops
+  // checkout; a network or server hiccup does not, so a sale is never lost
+  // over the survey question.
+  async function saveSource(piId) {
+    const answer = selectedSource();
+    let res;
+    try {
+      res = await fetch('/api/set-source', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          payment_intent_id: piId,
+          heard_about_us: answer,
+          heard_about_us_other: answer === 'Other' && sourceOtherInput ? sourceOtherInput.value : '',
+        }),
+      });
+    } catch (e) {
+      console.warn('Could not save how you heard about us:', e);
+      return;
+    }
+    if (res.status === 400) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(d.error || 'Please tell us how you heard about Velvet & Valor.');
+    }
+    if (!res.ok) console.warn('Could not save how you heard about us:', res.status);
+  }
 
   if (!form) return;
 
@@ -497,6 +540,14 @@
       emailInput.focus();
       return;
     }
+    if (sourceBox && !selectedSource()) {
+      showError('Please tell us how you heard about Velvet & Valor.');
+      sourceBox.classList.add('is-invalid');
+      const first = sourceBox.querySelector('input[name="heard_about_us"]');
+      sourceBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (first) first.focus({ preventScroll: true });
+      return;
+    }
 
     submitBtn.disabled = true;
     const originalLabel = submitBtn.querySelector('.checkout-submit-label').textContent;
@@ -521,6 +572,16 @@
     const piId = currentPiId || (() => {
       try { return sessionStorage.getItem('vvCheckoutPI') || ''; } catch (e) { return ''; }
     })();
+    if (sourceBox && piId) {
+      try {
+        await saveSource(piId);
+      } catch (err) {
+        showError(err.message);
+        submitBtn.disabled = false;
+        submitBtn.querySelector('.checkout-submit-label').textContent = originalLabel;
+        return;
+      }
+    }
     const returnUrl = window.location.origin + '/order-success?payment_intent=' + encodeURIComponent(piId);
 
     const { error } = await stripe.confirmPayment({

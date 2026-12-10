@@ -377,6 +377,7 @@
                   <div><b>Name</b> ${esc(o.customer.name) || '—'}</div>
                   <div><b>Email</b> <span class="copy" data-copy="${esc(o.customer.email)}">${esc(o.customer.email) || '—'}</span></div>
                   <div><b>Phone</b> ${esc(o.customer.phone) || '—'}</div>
+                  <div><b>Heard via</b> ${esc(o.heardAbout) || '—'}</div>
                 </div>
               </div>
               <div>
@@ -557,7 +558,7 @@
     // ── Export to Google Sheets (copies TSV, opens a fresh sheet to paste) ──
     function buildExport() {
       const list = dateScopedOrders();
-      const cols = ['Date', 'Type', 'Product', 'SKU', 'Horse', 'Initials', 'Customer', 'Email', 'Phone', 'Ship To', 'Country'];
+      const cols = ['Date', 'Type', 'Product', 'SKU', 'Horse', 'Initials', 'Customer', 'Email', 'Phone', 'Ship To', 'Country', 'Heard Via'];
       if (CAN_SEE_MONEY) cols.push('Amount', 'Refunded');
       cols.push('Status', 'Tracking', 'Order ID');
       const rows = list.map((o) => {
@@ -575,6 +576,7 @@
           o.customer.phone || '',
           addr,
           sh.country || '',
+          o.heardAbout || '',
         ];
         if (CAN_SEE_MONEY) r.push(o.amount != null ? (o.amount / 100).toFixed(2) : '', o.refunded ? (o.refunded / 100).toFixed(2) : '0.00');
         r.push(o.fulfillment.status, o.fulfillment.tracking || '', o.id);

@@ -31,6 +31,7 @@ const handlers = {
   'get-order': safe(() => require('./_get-order')),
   'stripe-config': safe(() => require('./_stripe-config')),
   'update-shipping': safe(() => require('./_update-shipping')),
+  'set-source': safe(() => require('./_set-source')),
 };
 
 module.exports = async (req, res) => {

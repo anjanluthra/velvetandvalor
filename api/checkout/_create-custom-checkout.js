@@ -78,6 +78,22 @@ module.exports = async (req, res) => {
       mode: 'payment',
       allow_promotion_codes: true,
       customer_email: email,
+      custom_fields: [
+        {
+          key: 'heardaboutus',
+          label: { type: 'custom', custom: 'How did you hear about us?' },
+          type: 'dropdown',
+          optional: false,
+          dropdown: {
+            options: [
+              { label: 'Word of mouth', value: 'wordofmouth' },
+              { label: 'Instagram', value: 'instagram' },
+              { label: 'Blog', value: 'blog' },
+              { label: 'Other', value: 'other' },
+            ],
+          },
+        },
+      ],
       // Abandoned-cart recovery: expire after 1h so checkout.session.expired
       // fires and our webhook sends the recovery email with a fresh link.
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60,

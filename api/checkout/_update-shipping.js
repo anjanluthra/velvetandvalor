@@ -48,7 +48,10 @@ module.exports = async (req, res) => {
     // Metadata updates merge, so blank any key the new bag no longer sets
     // (e.g. a commission removed from the bag) instead of leaving it stale.
     const metadata = Object.assign({}, quote.bagMetadata);
-    Object.keys(md).forEach((k) => { if (!(k in metadata)) metadata[k] = ''; });
+    // The customer's "how did you hear about us" answer is not part of the
+    // bag, so keep it rather than blanking it.
+    const KEEP = new Set(['heard_about_us', 'heard_about_us_other']);
+    Object.keys(md).forEach((k) => { if (!(k in metadata) && !KEEP.has(k)) metadata[k] = ''; });
 
     await stripe.paymentIntents.update(payment_intent_id, {
       amount: quote.bagFinalTotal,

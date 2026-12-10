@@ -123,6 +123,20 @@ module.exports = async (req, res) => {
       metadata,
       custom_fields: [
         {
+          key: 'heardaboutus',
+          label: { type: 'custom', custom: 'How did you hear about us?' },
+          type: 'dropdown',
+          optional: false,
+          dropdown: {
+            options: [
+              { label: 'Word of mouth', value: 'wordofmouth' },
+              { label: 'Instagram', value: 'instagram' },
+              { label: 'Blog', value: 'blog' },
+              { label: 'Other', value: 'other' },
+            ],
+          },
+        },
+        {
           key: 'productsuggestion',
           label: { type: 'custom', custom: 'What product would you love to see next?' },
           type: 'text',

@@ -64,7 +64,7 @@
     const disc = document.createElement('span');
     disc.className = 'pc-pal-disc';
     const img = document.createElement('img');
-    img.src = '/images/palettes/' + p.id + '.webp';
+    img.src = '/images/palettes/' + p.id + '.webp?v=2';
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';

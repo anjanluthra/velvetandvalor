@@ -919,6 +919,16 @@ button.pc-success-link { background: transparent; cursor: pointer; }
   background: #101b2e;
   box-shadow: inset 0 0 0 1px rgba(201, 160, 82, 0.55), 0 12px 26px rgba(0, 0, 0, 0.45);
 }
+/* Hover (mouse only): the same jewel-teal ring as the selected state. */
+@media (hover: hover) {
+  .pc-pal:hover .pc-pal-disc {
+    box-shadow: 0 0 0 3px var(--pc-navy), 0 0 0 4px var(--pc-gold), 0 14px 30px rgba(0, 0, 0, 0.5);
+  }
+  .pc-pal:hover .pc-pal-disc--icon {
+    box-shadow: inset 0 0 0 1px rgba(201, 160, 82, 0.55), 0 0 0 3px var(--pc-navy), 0 0 0 4px var(--pc-gold), 0 14px 30px rgba(0, 0, 0, 0.5);
+  }
+  .pc-pal:hover .pc-pal-name { color: var(--pc-gold); }
+}
 .pc-pal.is-selected .pc-pal-disc--icon {
   box-shadow: inset 0 0 0 1px rgba(201, 160, 82, 0.55), 0 0 0 3px var(--pc-navy), 0 0 0 4px var(--pc-gold), 0 14px 30px rgba(0, 0, 0, 0.5);
 }

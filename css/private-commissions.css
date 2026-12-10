@@ -991,3 +991,42 @@ button.pc-success-link { background: transparent; cursor: pointer; }
   .pc-pal-disc img { transition: none; }
   .pc-pal:hover .pc-pal-disc img { transform: none; }
 }
+
+/* ── Horse's name: live preview over the example artwork ── */
+.pc-name-reveal .pc-label { margin-top: 2px; }
+.pc-name-input { text-transform: uppercase; letter-spacing: 0.12em; max-width: 340px; }
+.pc-name-preview {
+  position: relative;
+  margin: 18px 0 0;
+  max-width: 340px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.pc-name-art { position: relative; container-type: inline-size; }
+.pc-name-preview img { display: block; width: 100%; height: auto; }
+.pc-name-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7%;
+  text-align: center;
+  font-family: 'Bodoni Moda', 'Didot', 'Playfair Display', Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-size: 19cqw;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #4fb98a;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.pc-name-preview figcaption {
+  position: relative;
+  padding: 10px 12px;
+  background: var(--pc-navy-deep);
+  font-family: var(--pc-font-sans);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--pc-cream-faint);
+}

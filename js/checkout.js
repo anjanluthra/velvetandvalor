@@ -90,6 +90,7 @@
               furry: !!i.furry,
               furryPhotoUrl: i.furryPhotoUrl || '',
               horseName: i.horseName || '',
+              nameColour: i.nameColour || '',
             } : {}),
           }));
         }

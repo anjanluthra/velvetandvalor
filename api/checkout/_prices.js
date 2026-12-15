@@ -76,16 +76,54 @@ const COMMISSION_FURRY_CENTS = 6500;
 const FRAME_FINISHES = ['Black & Gold', 'Ivory'];
 
 /**
+ * The Art of Partnership: two signature prints (The Grand Prix, The Centre
+ * Line), sold as the original or with the customer's own horse colouring.
+ * The client sends pieceId/sizeId/presentation; the price is resolved here.
+ * Classic frame and acrylic are quoted separately (like commission framing),
+ * so they never change the online price.
+ * Keep in sync with js/art-of-partnership.js.
+ */
+const PARTNERSHIP_ID = 'partnership';
+const PARTNERSHIP_PIECES = {
+  'grand-prix':  'The Grand Prix',
+  'centre-line': 'The Centre Line',
+};
+// `ship` = which commission tube rate the rolled print ships at.
+const PARTNERSHIP_SIZES = {
+  '50x70':  { label: '50 × 70 cm',  inches: '20 × 28"', cents: 12500, ship: '60x90' },
+  '60x90':  { label: '60 × 90 cm',  inches: '24 × 35"', cents: 16500, ship: '60x90' },
+  '80x120': { label: '80 × 120 cm', inches: '31 × 47"', cents: 22500, ship: '80x120' },
+};
+const PARTNERSHIP_PRESENTATIONS = {
+  rolled:        { label: 'The Signature Print (rolled)',               quoted: false },
+  classic:       { label: 'The Classic Framed Edition',                 quoted: true },
+  acrylic:       { label: 'The Contemporary Acrylic Edition',           quoted: true },
+  'acrylic-lit': { label: 'The Contemporary Acrylic Edition, backlit', quoted: true },
+};
+const COAT_COLOURS = [
+  'Bay', 'Dark bay', 'Chestnut', 'Liver chestnut', 'Black', 'Grey', 'Dapple grey',
+  'Palomino', 'Buckskin', 'Dun', 'Roan', 'Skewbald', 'Piebald', 'Cremello',
+];
+const MANE_COLOURS = ['Black', 'Dark brown', 'Chestnut', 'Flaxen', 'Grey', 'White', 'Mixed'];
+const MAX_ART_LINES_PER_ORDER = 4;
+
+/**
  * Shipping for a priced bag: flat case shipping if it holds any case, plus
- * each print's tube shipping to the destination zone.
+ * each commission's tube shipping to the destination zone, plus one tube for
+ * all rolled Art of Partnership prints (charged at the largest one's rate).
  */
 function shippingFor(lines, zone) {
   const z = shipZone(zone);
   const prints = lines.filter((l) => l.collectionId === COMMISSION_ID);
-  const hasCases = lines.some((l) => l.collectionId !== COMMISSION_ID);
+  const arts = lines.filter((l) => l.collectionId === PARTNERSHIP_ID && l.art && !l.art.quoted);
+  const hasCases = lines.some((l) => l.collectionId !== COMMISSION_ID && l.collectionId !== PARTNERSHIP_ID);
   // A framed print travels by private courier, quoted separately with the
   // frame, so it adds no tube shipping here.
+  const artTube = arts.length
+    ? Math.max(...arts.map((l) => commissionShippingCents(l.art.shipSize, z)))
+    : 0;
   return (hasCases ? SHIPPING_CENTS : 0)
+    + artTube
     + prints.reduce((sum, l) => sum + (l.commission && l.commission.framed
       ? 0
       : commissionShippingCents(l.commission && l.commission.sizeId, z)), 0);
@@ -139,6 +177,13 @@ module.exports = {
   MAX_COMMISSIONS_PER_ORDER,
   COMMISSION_FURRY_CENTS,
   FRAME_FINISHES,
+  PARTNERSHIP_ID,
+  PARTNERSHIP_PIECES,
+  PARTNERSHIP_SIZES,
+  PARTNERSHIP_PRESENTATIONS,
+  COAT_COLOURS,
+  MANE_COLOURS,
+  MAX_ART_LINES_PER_ORDER,
   shipZone,
   commissionShippingCents,
   shippingFor,

@@ -30,10 +30,16 @@
   }
   var COMMISSION = 'commission';
   function isCommission(i) { return i && i.collectionId === COMMISSION; }
+  var ART = 'partnership';
+  function isArt(i) { return i && i.collectionId === ART; }
+  // Fields an Art of Partnership print carries to checkout (server re-prices).
+  var ART_FIELDS = ['pieceId', 'sizeId', 'presentation', 'personalised', 'coat', 'mane', 'photoUrl', 'notes'];
   function skuOf(i) {
     // Each commission print is one of one, so its photo keeps it a separate line.
     var base = [i.collectionId, i.design, i.model, i.finish || 'Glossy'];
     if (isCommission(i)) base.push(i.photoUrl || '');
+    // Same print, size and finish with different colouring are separate lines.
+    if (isArt(i)) base.push(i.presentation || '', i.personalised ? [i.coat, i.mane, i.photoUrl, i.notes].join('/') : 'original');
     return base.join('|');
   }
   function clampQty(q) {
@@ -77,6 +83,20 @@
         horseName: item.horseName || '',
         nameColour: item.nameColour || '',
       });
+    } else if (isArt(item)) {
+      var line = {
+        collectionId: ART,
+        design: item.design,
+        model: item.model,
+        finish: item.finish,
+        unitAmountCents: item.unitAmountCents,
+        qty: clampQty(item.qty || 1),
+        image: item.image || '',
+        name: item.name || item.design,
+      };
+      ART_FIELDS.forEach(function (k) { line[k] = item[k] != null ? item[k] : ''; });
+      line.personalised = !!item.personalised;
+      arr.push(line);
     } else {
       arr.push({
         collectionId: item.collectionId,
@@ -312,6 +332,10 @@
           line.horseName = i.horseName || '';
           line.nameColour = i.nameColour || '';
         }
+        if (isArt(i)) {
+          ART_FIELDS.forEach(function (k) { line[k] = i[k] != null ? i[k] : ''; });
+          line.personalised = !!i.personalised;
+        }
         return line;
       }),
     };
@@ -323,7 +347,7 @@
       // hosted flow rather than stranding the customer on an empty page.
       // The hosted flow only sells cases, so a bag with a commission print
       // can't use it: say so instead of charging the wrong thing.
-      if (arr.some(isCommission)) {
+      if (arr.some(function (i) { return isCommission(i) || isArt(i); })) {
         btn.disabled = false; btn.textContent = label;
         window.alert('Your browser is blocking checkout storage (private mode). Please open this page in a normal window, or email info@velvet-valor.com and we will send you a payment link.');
         return;

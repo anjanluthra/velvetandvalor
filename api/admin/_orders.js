@@ -4,14 +4,21 @@ const Stripe = require('stripe');
 function commissionKeys(md) {
   return [1, 2, 3].map((n) => 'commission_' + n + '_').filter((k) => md[k + 'size']);
 }
+/** Art of Partnership prints store one summary key per line: art_1, art_1_photo, ... */
+function artKeys(md) {
+  return [1, 2, 3, 4].map((n) => 'art_' + n).filter((k) => md[k]);
+}
 function commissionPhotos(md) {
   const out = [];
   commissionKeys(md).forEach((k) => {
     if (md[k + 'photo']) out.push(md[k + 'photo']);
     if (/^https:/.test(md[k + 'furry_friend'] || '')) out.push(md[k + 'furry_friend']);
   });
+  artKeys(md).forEach((k) => { if (/^https:/.test(md[k + '_photo'] || '')) out.push(md[k + '_photo']); });
   return out;
 }
+/** Commission and print orders both carry made-to-order details. */
+function isMadeToOrder(md) { return md.order_type === 'commission' || md.order_type === 'art_print'; }
 // "How did you hear about us?" — PaymentIntent metadata (on-site checkout)
 // or the Stripe-hosted checkout's dropdown custom field.
 const SOURCE_LABELS = { wordofmouth: 'Word of mouth', instagram: 'Instagram', blog: 'Blog', other: 'Other' };
@@ -33,7 +40,9 @@ function commissionNotes(md) {
     md[k + 'furry_friend'] ? 'Furry friend: yes' : '',
     md[k + 'name_on_art'] ? 'Name on art: ' + md[k + 'name_on_art'] + (md[k + 'name_colour'] ? ' (colour: ' + md[k + 'name_colour'] + ')' : '') : '',
     md[k + 'notes'] ? 'Notes: ' + md[k + 'notes'] : '',
-  ].filter(Boolean).join(' | ')).join('\n');
+  ].filter(Boolean).join(' | ')).concat(
+    artKeys(md).map((k) => 'Art of Partnership: ' + md[k])
+  ).join('\n');
 }
 const { requireUser } = require('./_auth');
 
@@ -96,7 +105,7 @@ module.exports = async (req, res) => {
           {};
         const shipAddr = ship.address || {};
         const md = s.metadata || {};
-        const isCustom = md.order_type === 'custom_portrait' || md.order_type === 'commission';
+        const isCustom = md.order_type === 'custom_portrait' || isMadeToOrder(md);
 
         orders.push({
           id: s.id,
@@ -118,8 +127,8 @@ module.exports = async (req, res) => {
             ? {
                 horseName: md.horse_name || '',
                 initials: md.initials || '',
-                notes: md.order_type === 'commission' ? commissionNotes(md) : (md.notes || ''),
-                photos: md.order_type === 'commission'
+                notes: isMadeToOrder(md) ? commissionNotes(md) : (md.notes || ''),
+                photos: isMadeToOrder(md)
                   ? commissionPhotos(md)
                   : [md.photo_url_1, md.photo_url_2].filter(Boolean),
               }
@@ -168,7 +177,7 @@ module.exports = async (req, res) => {
         const ship = pi.shipping || (charge && charge.shipping) || {};
         const shipAddr = ship.address || {};
         const md = pi.metadata || {};
-        const isCustom = md.order_type === 'custom_portrait' || md.order_type === 'commission';
+        const isCustom = md.order_type === 'custom_portrait' || isMadeToOrder(md);
 
         orders.push({
           id: pi.id,
@@ -189,8 +198,8 @@ module.exports = async (req, res) => {
             ? {
                 horseName: md.horse_name || '',
                 initials: md.initials || '',
-                notes: md.order_type === 'commission' ? commissionNotes(md) : (md.notes || ''),
-                photos: md.order_type === 'commission'
+                notes: isMadeToOrder(md) ? commissionNotes(md) : (md.notes || ''),
+                photos: isMadeToOrder(md)
                   ? commissionPhotos(md)
                   : [md.photo_url_1, md.photo_url_2].filter(Boolean),
               }

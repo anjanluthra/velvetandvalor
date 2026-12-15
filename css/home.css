@@ -3173,3 +3173,21 @@
   .as-featured-covers { gap: 14px; }
   .as-featured-cover-wrap { max-width: 180px; }
 }
+
+/* ─── The Art of Partnership: warm gallery ivory, image on the right ─── */
+.home-partnership { background: #f6f0e6; }
+.home-partnership::before {
+  background: radial-gradient(circle at 85% 20%, rgba(217, 168, 119, 0.22), transparent 55%);
+}
+.home-partnership .home-commissions-inner { grid-template-columns: 1fr 1.05fr; }
+.home-partnership .home-commissions-media { order: 2; box-shadow: 0 32px 70px -30px rgba(58, 36, 18, 0.55); }
+.home-partnership .home-commissions-eyebrow { color: #8a5a32; }
+.home-partnership .home-commissions-title { color: #0a1424; }
+.home-partnership .home-commissions-title em { color: #8a5a32; }
+.home-partnership .home-commissions-sub { color: rgba(10, 20, 36, 0.72); }
+.home-partnership .home-commissions-meta { color: rgba(10, 20, 36, 0.6); border-color: rgba(138, 90, 50, 0.28); }
+.home-partnership .home-commissions-meta em { color: #0a1424; }
+@media (max-width: 900px) {
+  .home-partnership .home-commissions-inner { grid-template-columns: 1fr; }
+  .home-partnership .home-commissions-media { order: 0; }
+}

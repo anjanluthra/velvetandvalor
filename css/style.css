@@ -2004,6 +2004,8 @@ html, body {
   box-shadow: -24px 0 60px rgba(0, 0, 0, 0.45);
 }
 .cart-drawer.is-open { transform: translateX(0); }
+/* Off-screen, cast no shadow: it would show down the edge of light sections. */
+.cart-drawer:not(.is-open) { box-shadow: none; }
 
 .cart-head {
   display: flex;

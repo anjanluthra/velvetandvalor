@@ -73,11 +73,17 @@ function itemDescriptionsFromMetadata(md) {
     try {
       const rows = JSON.parse(md.items_json);
       if (Array.isArray(rows) && rows.length) {
-        return rows.map((r) => {
+        const lines = rows.map((r) => {
           const qty = r.q > 1 ? ` \u00d7 ${r.q}` : '';
           const detail = [r.d, r.m].filter(Boolean).join(' \u00b7 ');
           return detail ? `${detail}${qty}` : `${r.c || 'Item'}${qty}`;
         });
+        // Art of Partnership prints: add the full spec (finish, colouring,
+        // QUOTE NEEDED) so the owners see it in the new-order email.
+        [1, 2, 3, 4].forEach((n) => {
+          if (md['art_' + n]) lines.push('Print details: ' + md['art_' + n] + (md['art_' + n + '_photo'] ? ' | Photo: ' + md['art_' + n + '_photo'] : ''));
+        });
+        return lines;
       }
     } catch (e) { /* fall through to the single-item shape */ }
   }

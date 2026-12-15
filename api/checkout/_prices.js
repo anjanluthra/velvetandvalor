@@ -100,11 +100,9 @@ const PARTNERSHIP_PRESENTATIONS = {
   acrylic:       { label: 'The Contemporary Acrylic Edition',           quoted: true },
   'acrylic-lit': { label: 'The Contemporary Acrylic Edition, backlit', quoted: true },
 };
-const COAT_COLOURS = [
-  'Bay', 'Dark bay', 'Chestnut', 'Liver chestnut', 'Black', 'Grey', 'Dapple grey',
-  'Palomino', 'Buckskin', 'Dun', 'Roan', 'Skewbald', 'Piebald', 'Cremello',
-];
-const MANE_COLOURS = ['Black', 'Dark brown', 'Chestnut', 'Flaxen', 'Grey', 'White', 'Mixed'];
+// Personalised colouring is typed by the customer (horse, mane & tail,
+// rider's hair); each answer is cleaned and capped at this length.
+const ART_COLOUR_MAX = 60;
 const MAX_ART_LINES_PER_ORDER = 4;
 
 /**
@@ -181,8 +179,7 @@ module.exports = {
   PARTNERSHIP_PIECES,
   PARTNERSHIP_SIZES,
   PARTNERSHIP_PRESENTATIONS,
-  COAT_COLOURS,
-  MANE_COLOURS,
+  ART_COLOUR_MAX,
   MAX_ART_LINES_PER_ORDER,
   shipZone,
   commissionShippingCents,

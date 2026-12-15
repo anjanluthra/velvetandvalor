@@ -17,7 +17,7 @@
     'centre-line': { name: 'The Centre Line', w: 510, h: 734 },
   };
   const PRESENTATIONS = {
-    rolled:  { name: 'The Signature Print',              short: 'Signature Print', img: 'art' },
+    rolled:  { name: 'The Signature Print',              short: 'Signature Print', img: 'framed' },
     classic: { name: 'The Classic Framed Edition',       short: 'Classic Frame',   img: 'framed' },
     acrylic: { name: 'The Contemporary Acrylic Edition', short: 'Acrylic',         img: 'acrylic' },
   };
@@ -233,10 +233,11 @@
       };
       next.src = src;
     }
-    previewFig.classList.toggle('is-flat', pres === 'rolled');
+    // Every preview shows the artwork in its frame; the rolled print says so.
+    previewNote.hidden = !(pres === 'rolled' || personalised);
+    previewNote.textContent = [pres === 'rolled' ? 'Shown framed. The Signature Print arrives unframed and rolled.' : '', personalised ? 'Shown in the original colouring; yours is matched to your horse.' : ''].filter(Boolean).join(' ');
     previewImg.alt = 'Preview of ' + PIECES[piece].name + ', ' + presentationName();
     previewCap.textContent = PIECES[piece].name + ' · ' + PRESENTATIONS[pres].short + (pres === 'acrylic' && backlit.checked ? ', backlit' : '') + (sz ? ' · ' + sz.label : '');
-    previewNote.hidden = !personalised;
 
     personal.hidden = !personalised;
     backlitRow.hidden = pres !== 'acrylic';
@@ -251,7 +252,7 @@
     if (pres !== 'rolled') {
       $('aopQShip').textContent = 'Quoted with the ' + (pres === 'classic' ? 'frame' : 'acrylic');
       $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) + ' + quote' : '—';
-      shipNote.textContent = 'Framed and acrylic editions travel by private courier, packed and insured, and are quoted with the frame. You pay for the artwork now; we email your quote within 48 hours.';
+      shipNote.textContent = 'Framed and acrylic editions travel by insured courier, quoted with the frame.';
       return;
     }
     shipNote.textContent = defaultShipNote;
@@ -301,7 +302,7 @@
       finish: presentationName(),
       unitAmountCents: sz.cents, // display only; re-priced at checkout
       qty: 1,
-      image: '/images/partnership/' + piece + '-art.webp',
+      image: '/images/partnership/' + piece + '-framed.webp',
       name: 'The Art of Partnership — ' + PIECES[piece].name,
     });
     $('aopSuccessText').textContent = PIECES[piece].name + ' (' + sz.label + ', ' + presentationName()

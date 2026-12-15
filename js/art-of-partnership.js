@@ -8,6 +8,43 @@
 (function () {
   'use strict';
 
+  /* ── Hero carousel: The Grand Prix and The Centre Line, in both editions ── */
+  (function carousel() {
+    const root = document.getElementById('aopCarousel');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll('.aop-slide'));
+    const dots = Array.from(root.querySelectorAll('.aop-dot'));
+    const cap = document.getElementById('aopCarouselCap');
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, timer = null;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((el, k) => el.classList.toggle('is-active', k === i));
+      dots.forEach((el, k) => { el.classList.toggle('is-active', k === i); if (k === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+      const s = slides[i];
+      cap.innerHTML = '';
+      const em = document.createElement('em'); em.textContent = s.getAttribute('data-piece');
+      cap.appendChild(em);
+      cap.appendChild(document.createTextNode(' · ' + s.getAttribute('data-edition')));
+    }
+    function play() { if (still) return; stop(); timer = setInterval(() => show(i + 1), 4500); }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    dots.forEach((d, k) => d.addEventListener('click', () => { show(k); play(); }));
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', play);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : play()));
+    // Swipe on phones.
+    let x0 = null;
+    const area = root.querySelector('.aop-slides');
+    area.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    area.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { show(i + (dx < 0 ? 1 : -1)); play(); }
+    });
+    play();
+  })();
+
   const form = document.getElementById('aopForm');
   if (!form) return;
 
@@ -120,10 +157,12 @@
     regionBtns.forEach((b) => b.setAttribute('aria-checked', b.getAttribute('data-zone') === zone ? 'true' : 'false'));
     $('aopQArt').textContent = sz ? fmtUsd(sz.cents) + ' (' + sz.label + ')' : '—';
     $('aopQShipLabel').textContent = zone ? 'Shipping to ' + ZONES[zone] : 'Shipping';
+    const totalLabel = document.querySelector('.aop-quote-total dt');
+    if (totalLabel) totalLabel.textContent = pres !== 'rolled' ? 'Due today' : 'Estimated total';
     if (pres !== 'rolled') {
-      $('aopQShip').textContent = 'Quoted with the frame';
-      $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) + ' + quote' : '—';
-      shipNote.textContent = 'Frames are quoted separately. We will email your quote for a frame separately if required.';
+      $('aopQShip').textContent = 'Included in your frame quote';
+      $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) : '—';
+      shipNote.textContent = 'Today you pay for the artwork only. After you order, we will be in touch by email to arrange your frame, with a quote covering the frame and its delivery to you.';
       return;
     }
     shipNote.textContent = defaultShipNote;
@@ -187,7 +226,7 @@
     });
     $('aopSuccessText').textContent = PIECES[piece].name + ' (' + sz.label + ', ' + presentationName()
       + (personalised ? ', personalised: ' + coat + ' horse, ' + mane + ' mane and tail, ' + riderHair + ' rider hair' : '')
-      + ') is in your bag.' + (pres !== 'rolled' ? ' We will email your quote for the frame separately.' : '');
+      + ') is in your bag.' + (pres !== 'rolled' ? ' We will be in touch by email to arrange your frame, with a quote covering the frame and its delivery.' : '');
     form.hidden = true;
     $('aopSuccess').hidden = false;
     $('aopSuccess').scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/art-of-partnership.css?v=v2026-12-15e" />
+  <link rel="stylesheet" href="/css/art-of-partnership.css?v=v2026-12-15g" />
 
   <script src="/js/consent.js"></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
@@ -100,8 +100,22 @@
         </div>
         <p class="aop-hero-meta">From <strong>$125 USD</strong> &middot; Original or personalised to your horse</p>
       </div>
-      <figure class="aop-hero-media">
-        <img src="/images/partnership/grand-prix-acrylic.webp" alt="The Grand Prix: a grey horse and rider approaching a single showjump on a freshly graded arena, shown in the Contemporary Edition in a warm living room" width="1199" height="1312" fetchpriority="high" />
+      <figure class="aop-hero-media aop-carousel" id="aopCarousel" aria-roledescription="carousel" aria-label="The Grand Prix and The Centre Line, framed and contemporary">
+        <div class="aop-slides">
+          <img class="aop-slide is-active" src="/images/partnership/grand-prix-acrylic.webp" alt="The Grand Prix: a grey horse and rider approaching a single showjump on a freshly graded arena, in the high-gloss Contemporary Edition" width="1199" height="1312" data-piece="The Grand Prix" data-edition="The Contemporary Edition" fetchpriority="high" />
+          <img class="aop-slide" src="/images/partnership/centre-line-framed.webp" alt="The Centre Line: a horse and rider in a dressage arena seen from above, in a classic black frame under a picture light" width="1086" height="1448" data-piece="The Centre Line" data-edition="The Classic Framed Edition" loading="eager" decoding="async" />
+          <img class="aop-slide" src="/images/partnership/grand-prix-framed.webp" alt="The Grand Prix in a classic black frame with an ivory mount" width="1087" height="1447" data-piece="The Grand Prix" data-edition="The Classic Framed Edition" loading="eager" decoding="async" />
+          <img class="aop-slide" src="/images/partnership/centre-line-acrylic.webp" alt="The Centre Line in the high-gloss Contemporary Edition" width="1199" height="1312" data-piece="The Centre Line" data-edition="The Contemporary Edition" loading="eager" decoding="async" />
+        </div>
+        <figcaption class="aop-carousel-bar">
+          <span class="aop-carousel-cap" id="aopCarouselCap" aria-live="polite"><em>The Grand Prix</em> &middot; The Contemporary Edition</span>
+          <span class="aop-dots">
+          <button type="button" class="aop-dot is-active" aria-label="Show The Grand Prix, The Contemporary Edition" aria-current="true"></button>
+          <button type="button" class="aop-dot" aria-label="Show The Centre Line, The Classic Framed Edition"></button>
+          <button type="button" class="aop-dot" aria-label="Show The Grand Prix, The Classic Framed Edition"></button>
+          <button type="button" class="aop-dot" aria-label="Show The Centre Line, The Contemporary Edition"></button>
+          </span>
+        </figcaption>
       </figure>
     </section>
 
@@ -142,6 +156,7 @@
             <h3 class="aop-piece-title">The Grand Prix</h3>
             <p class="aop-piece-kicker">The moment before.</p>
             <p>A single fence awaits. Horse and rider move forward together, united in focus, courage and trust.</p>
+            <p class="aop-piece-perso"><span class="aop-perso-mark" aria-hidden="true"></span>Horse personalisation available: your horse's coat, mane &amp; tail, and the rider's hair</p>
             <a href="#aop-order" class="aop-link" data-choose="grand-prix">Choose The Grand Prix &rarr;</a>
           </div>
         </article>
@@ -153,6 +168,7 @@
             <h3 class="aop-piece-title">The Centre Line</h3>
             <p class="aop-piece-kicker">Where harmony begins.</p>
             <p>A solitary horse and rider in the dressage arena. Quiet concentration, balance and harmony: two moving as one.</p>
+            <p class="aop-piece-perso"><span class="aop-perso-mark" aria-hidden="true"></span>Horse personalisation available: your horse's coat, mane &amp; tail, and the rider's hair</p>
             <a href="#aop-order" class="aop-link" data-choose="centre-line">Choose The Centre Line &rarr;</a>
           </div>
         </article>
@@ -421,6 +437,6 @@
   <script src="/js/main.js"></script>
   <script src="/js/currency.js" defer></script>
   <script src="/js/cart.js" defer></script>
-  <script src="/js/art-of-partnership.js?v=v2026-12-15j" defer></script>
+  <script src="/js/art-of-partnership.js?v=v2026-12-15l" defer></script>
 </body>
 </html>

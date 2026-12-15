@@ -748,3 +748,95 @@ body.aop .grain { opacity: 0.02; }
 /* Two display options side by side. */
 .aop-ways.aop-ways-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 960px; gap: clamp(28px, 4vw, 56px); }
 @media (max-width: 960px) { .aop-ways.aop-ways-2 { grid-template-columns: 1fr; max-width: 520px; gap: 56px; } }
+
+/* ─────────── Hero carousel: both pieces, both editions ─────────── */
+.aop-carousel { position: relative; }
+.aop-slides {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--aop-navy-mid);
+  box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.7);
+  touch-action: pan-y;
+}
+.aop-dark .aop-hero-media .aop-slide,
+.aop-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1.2s ease, transform 6s ease-out;
+  box-shadow: none;
+}
+.aop-dark .aop-hero-media .aop-slide.is-active,
+.aop-slide.is-active { opacity: 1; transform: scale(1); }
+.aop-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+.aop-carousel-cap {
+  font-family: var(--aop-sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--aop-on-dark-soft);
+}
+.aop-carousel-cap em { font-family: var(--aop-serif); font-size: 1.05rem; letter-spacing: 0; color: var(--aop-on-dark); }
+.aop-dots { display: flex; gap: 4px; flex: none; }
+.aop-dot {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.aop-dot::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 8px; height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+.aop-dot.is-active::before { background: var(--aop-teal); transform: scale(1.25); }
+.aop-dot:focus-visible { outline: 2px solid var(--aop-teal); outline-offset: 2px; }
+@media (max-width: 960px) {
+  .aop-carousel-bar { padding: 0 24px; }
+  .aop-slides { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aop-slide { transition: none; transform: none; }
+}
+
+/* Personalisation note on each print card */
+.aop-piece-perso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 22px;
+  padding: 12px 14px;
+  border: 1px solid rgba(127, 205, 205, 0.35);
+  background: rgba(26, 144, 144, 0.08);
+  font-family: var(--aop-sans);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--aop-on-dark);
+}
+.aop-perso-mark {
+  flex: none;
+  width: 8px; height: 8px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--aop-teal);
+}

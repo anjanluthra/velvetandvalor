@@ -33,13 +33,13 @@
   var ART = 'partnership';
   function isArt(i) { return i && i.collectionId === ART; }
   // Fields an Art of Partnership print carries to checkout (server re-prices).
-  var ART_FIELDS = ['pieceId', 'sizeId', 'presentation', 'personalised', 'coat', 'mane', 'photoUrl', 'notes'];
+  var ART_FIELDS = ['pieceId', 'sizeId', 'presentation', 'personalised', 'coat', 'mane', 'riderHair', 'photoUrl', 'notes'];
   function skuOf(i) {
     // Each commission print is one of one, so its photo keeps it a separate line.
     var base = [i.collectionId, i.design, i.model, i.finish || 'Glossy'];
     if (isCommission(i)) base.push(i.photoUrl || '');
     // Same print, size and finish with different colouring are separate lines.
-    if (isArt(i)) base.push(i.presentation || '', i.personalised ? [i.coat, i.mane, i.photoUrl, i.notes].join('/') : 'original');
+    if (isArt(i)) base.push(i.presentation || '', i.personalised ? [i.coat, i.mane, i.riderHair, i.photoUrl, i.notes].join('/') : 'original');
     return base.join('|');
   }
   function clampQty(q) {

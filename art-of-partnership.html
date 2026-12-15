@@ -261,17 +261,20 @@
                 <input type="radio" name="colouring" value="personalised" />
                 <span class="aop-card-inner">
                   <span class="aop-card-name">Personalise my horse</span>
-                  <span class="aop-card-hint">Same price</span>
+                  <span class="aop-card-hint">Your horse &amp; rider &middot; same price</span>
                 </span>
               </label>
             </div>
 
             <div class="aop-personal" id="aopPersonal" hidden>
-              <span class="aop-sublabel" id="aop-coat-label">Coat colour <span class="aop-chosen" id="aopCoatChosen"></span></span>
-              <div class="aop-chips" role="radiogroup" aria-labelledby="aop-coat-label" id="aopCoats"></div>
+              <label class="aop-sublabel" for="aop-coat">Horse colour</label>
+              <input type="text" id="aop-coat" class="aop-input" maxlength="60" autocomplete="off" placeholder="e.g. dark bay, dapple grey, chestnut" />
 
-              <span class="aop-sublabel" id="aop-mane-label">Mane &amp; tail <span class="aop-chosen" id="aopManeChosen"></span></span>
-              <div class="aop-chips" role="radiogroup" aria-labelledby="aop-mane-label" id="aopManes"></div>
+              <label class="aop-sublabel" for="aop-mane">Mane &amp; tail colour</label>
+              <input type="text" id="aop-mane" class="aop-input" maxlength="60" autocomplete="off" placeholder="e.g. black, flaxen" />
+
+              <label class="aop-sublabel" for="aop-rider-hair">Rider&rsquo;s hair colour</label>
+              <input type="text" id="aop-rider-hair" class="aop-input" maxlength="60" autocomplete="off" placeholder="e.g. blonde, dark brown" />
 
               <label class="aop-sublabel" for="aop-markings">Markings <span class="aop-optional">(optional)</span></label>
               <input type="text" id="aop-markings" class="aop-input" maxlength="160" autocomplete="off" placeholder="e.g. white blaze, two hind socks" />
@@ -448,6 +451,6 @@
   <script src="/js/main.js"></script>
   <script src="/js/currency.js" defer></script>
   <script src="/js/cart.js" defer></script>
-  <script src="/js/art-of-partnership.js?v=v2026-12-15d" defer></script>
+  <script src="/js/art-of-partnership.js?v=v2026-12-15e" defer></script>
 </body>
 </html>

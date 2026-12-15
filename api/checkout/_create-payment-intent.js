@@ -20,7 +20,7 @@ const {
   shippingFor, shipZone, cleanPhotoUrl, FRAME_FINISHES, COMMISSION_FURRY_CENTS,
   resolveCollection, clean, clampQty,
   PARTNERSHIP_ID, PARTNERSHIP_PIECES, PARTNERSHIP_SIZES, PARTNERSHIP_PRESENTATIONS,
-  COAT_COLOURS, MANE_COLOURS, MAX_ART_LINES_PER_ORDER,
+  ART_COLOUR_MAX, MAX_ART_LINES_PER_ORDER,
 } = require('./_prices');
 
 /**
@@ -208,13 +208,18 @@ function priceArt(it) {
   if (!size) throw Object.assign(new Error('bad_size'), { _client: 'Please choose a size.' });
   const pres = PARTNERSHIP_PRESENTATIONS[it.presentation] || PARTNERSHIP_PRESENTATIONS.rolled;
   const personalised = !!it.personalised;
-  const coat = personalised ? (COAT_COLOURS.find((c) => c === it.coat) || '') : '';
-  const mane = personalised ? (MANE_COLOURS.find((c) => c === it.mane) || '') : '';
+  const colour = (v) => clean(String(v || '').replace(/[\r\n\t|]+/g, ' ').replace(/\s+/g, ' ').trim(), ART_COLOUR_MAX);
+  const coat = personalised ? colour(it.coat) : '';
+  const mane = personalised ? colour(it.mane) : '';
+  const riderHair = personalised ? colour(it.riderHair) : '';
   if (personalised && !coat) {
-    throw Object.assign(new Error('no_coat'), { _client: "Please choose your horse's coat colour." });
+    throw Object.assign(new Error('no_coat'), { _client: "Please enter your horse's colour." });
   }
   if (personalised && !mane) {
-    throw Object.assign(new Error('no_mane'), { _client: "Please choose your horse's mane and tail colour." });
+    throw Object.assign(new Error('no_mane'), { _client: "Please enter your horse's mane and tail colour." });
+  }
+  if (personalised && !riderHair) {
+    throw Object.assign(new Error('no_rider_hair'), { _client: "Please enter the rider's hair colour." });
   }
   const qty = clampQty(it.qty);
   return {
@@ -233,9 +238,11 @@ function priceArt(it) {
       shipSize: size.ship,
       quoted: pres.quoted,
       presentation: pres.label + (pres.quoted ? ' (QUOTE NEEDED: framing + courier)' : ''),
-      colouring: personalised ? 'Personalised. Coat: ' + coat + '. Mane & tail: ' + mane : 'Original colouring',
+      colouring: personalised
+        ? 'Personalised. Horse: ' + coat + '. Mane & tail: ' + mane + '. Rider hair: ' + riderHair
+        : 'Original colouring',
       photoUrl: personalised ? cleanPhotoUrl(it.photoUrl) : '',
-      notes: personalised ? clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 200) : '',
+      notes: personalised ? clean(String(it.notes || '').replace(/[\r\n\t|]+/g, ' '), 200) : '',
     },
   };
 }

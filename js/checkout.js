@@ -101,6 +101,7 @@
               personalised: !!i.personalised,
               coat: i.coat || '',
               mane: i.mane || '',
+              riderHair: i.riderHair || '',
               photoUrl: i.photoUrl || '',
               notes: i.notes || '',
             } : {}),

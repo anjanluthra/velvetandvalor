@@ -1092,3 +1092,25 @@ button.pc-success-link { background: transparent; cursor: pointer; }
   line-height: 1.45;
   color: var(--pc-gold);
 }
+
+/* Phones: three even rows of five, swatches up to 44px with a comfortable tap area */
+.pc-inkbtn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+@media (max-width: 600px) {
+  .pc-inks {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px 0;
+  }
+  .pc-inkbtn {
+    width: calc(100% - 6px);
+    max-width: 44px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .pc-inkbtn--artist::after { inset: 29%; }
+  .pc-ink-chosen { display: inline-block; margin-left: 8px; }
+}

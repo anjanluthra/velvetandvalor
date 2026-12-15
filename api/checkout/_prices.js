@@ -97,8 +97,8 @@ const PARTNERSHIP_SIZES = {
 const PARTNERSHIP_PRESENTATIONS = {
   rolled:        { label: 'The Signature Print (rolled)',               quoted: false },
   classic:       { label: 'The Classic Framed Edition',                 quoted: true },
-  acrylic:       { label: 'The Contemporary Acrylic Edition',           quoted: true },
-  'acrylic-lit': { label: 'The Contemporary Acrylic Edition, backlit', quoted: true },
+  acrylic:       { label: 'The Contemporary Edition',                   quoted: true },
+  'acrylic-lit': { label: 'The Contemporary Edition',                   quoted: true }, // retired option, kept for old bags
 };
 // Personalised colouring is typed by the customer (horse, mane & tail,
 // rider's hair); each answer is cleaned and capped at this length.

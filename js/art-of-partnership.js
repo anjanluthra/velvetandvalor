@@ -257,7 +257,6 @@
       showError('Your bag could not load. Please refresh the page, or email info@velvet-valor.com.');
       return;
     }
-    const markings = ($('aop-markings').value || '').trim().slice(0, 160);
     const pres = presentationId();
     window.vvCart.add({
       collectionId: 'partnership',
@@ -269,7 +268,7 @@
       mane: mane,
       riderHair: riderHair,
       photoUrl: personalised ? photoUrl : '',
-      notes: personalised ? markings : '',
+      notes: '',
       design: PIECES[piece].name + (personalised ? ' (personalised)' : ''),
       model: sz.label,
       finish: presentationName(),

@@ -241,7 +241,7 @@
       if (note) {
         const artNote = 'Art of Partnership prints ship rolled in a tube with tracking, priced by your delivery country.'
           + (bagItems.some((i) => i.collectionId === 'partnership' && i.presentation && i.presentation !== 'rolled')
-            ? ' Classic frame and acrylic editions are quoted separately: we will email your quote within 48 hours.'
+            ? ' Frames are quoted separately: we will email your quote for a frame separately if required.'
             : '');
         note.textContent = bagItems.some((i) => i.collectionId === 'commission')
           ? note.textContent + ' ' + artNote

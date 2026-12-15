@@ -37,8 +37,6 @@
   const previewCap = $('aopPreviewCap');
   const previewNote = $('aopPreviewNote');
   const personal = $('aopPersonal');
-  const backlitRow = $('aopBacklitRow');
-  const backlit = $('aop-backlit');
   const submit = $('aopSubmit');
   const errorEl = $('aopError');
 
@@ -50,11 +48,11 @@
   }
   function presentationId() {
     const p = val('presentation') || 'rolled';
-    return p === 'acrylic' && backlit.checked ? 'acrylic-lit' : p;
+    return p;
   }
   function presentationName() {
     const p = val('presentation') || 'rolled';
-    return PRESENTATIONS[p].name + (p === 'acrylic' && backlit.checked ? ', backlit' : '');
+    return PRESENTATIONS[p].name;
   }
   function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
   function hideError() { errorEl.hidden = true; errorEl.textContent = ''; }
@@ -112,11 +110,9 @@
     previewNote.hidden = !(pres === 'rolled' || personalised);
     previewNote.textContent = [pres === 'rolled' ? 'Shown framed. The Signature Print arrives unframed and rolled.' : '', personalised ? 'Shown in the original colouring; yours is matched to your horse and rider.' : ''].filter(Boolean).join(' ');
     previewImg.alt = 'Preview of ' + PIECES[piece].name + ', ' + presentationName();
-    previewCap.textContent = PIECES[piece].name + ' · ' + PRESENTATIONS[pres].short + (pres === 'acrylic' && backlit.checked ? ', backlit' : '') + (sz ? ' · ' + sz.label : '');
+    previewCap.textContent = PIECES[piece].name + ' · ' + PRESENTATIONS[pres].short + (sz ? ' · ' + sz.label : '');
 
     personal.hidden = !personalised;
-    backlitRow.hidden = pres !== 'acrylic';
-    if (pres !== 'acrylic') backlit.checked = false;
 
     submit.textContent = 'Add to Bag · ' + (sz ? fmtUsd(sz.cents) : '');
 
@@ -127,7 +123,7 @@
     if (pres !== 'rolled') {
       $('aopQShip').textContent = 'Quoted with the ' + (pres === 'classic' ? 'frame' : 'acrylic');
       $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) + ' + quote' : '—';
-      shipNote.textContent = 'Framed and acrylic editions travel by insured courier, quoted with the frame.';
+      shipNote.textContent = 'Frames are quoted separately. We will email your quote for a frame separately if required.';
       return;
     }
     shipNote.textContent = defaultShipNote;
@@ -191,7 +187,7 @@
     });
     $('aopSuccessText').textContent = PIECES[piece].name + ' (' + sz.label + ', ' + presentationName()
       + (personalised ? ', personalised: ' + coat + ' horse, ' + mane + ' mane and tail, ' + riderHair + ' rider hair' : '')
-      + ') is in your bag.' + (pres !== 'rolled' ? ' We will email your framing quote within 48 hours of your order.' : '');
+      + ') is in your bag.' + (pres !== 'rolled' ? ' We will email your quote for the frame separately.' : '');
     form.hidden = true;
     $('aopSuccess').hidden = false;
     $('aopSuccess').scrollIntoView({ behavior: 'smooth', block: 'center' });

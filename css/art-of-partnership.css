@@ -737,3 +737,10 @@ body.aop .grain { opacity: 0.02; }
 .aop-story { padding-bottom: clamp(32px, 4vw, 56px); }
 .aop-detail { padding-top: clamp(24px, 3vw, 40px); }
 .aop-h2, .aop-hero-title, .aop-piece-title, .aop-way-title, .aop-story-lead, .aop-quote, .aop-closing p { -webkit-hyphens: none; hyphens: none; }
+
+/* Every image shows the whole frame: no cropping into the mock-ups. */
+.aop-way-media { aspect-ratio: 1087 / 1447; }
+.aop-way-media img { object-fit: cover; object-position: center; }
+.aop-preview-figure { aspect-ratio: 1087 / 1447; }
+.aop-card-piece img { width: 70%; max-width: 140px; box-shadow: none; }
+.aop-detail-art img { box-shadow: 0 30px 60px -36px rgba(4, 13, 28, 0.6); }

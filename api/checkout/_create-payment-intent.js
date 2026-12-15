@@ -19,6 +19,8 @@ const {
   COMMISSION_ID, COMMISSION_SIZES, MAX_COMMISSIONS_PER_ORDER,
   shippingFor, shipZone, cleanPhotoUrl, FRAME_FINISHES, COMMISSION_FURRY_CENTS,
   resolveCollection, clean, clampQty,
+  PARTNERSHIP_ID, PARTNERSHIP_PIECES, PARTNERSHIP_SIZES, PARTNERSHIP_PRESENTATIONS,
+  COAT_COLOURS, MANE_COLOURS, MAX_ART_LINES_PER_ORDER,
 } = require('./_prices');
 
 /**
@@ -112,8 +114,14 @@ function priceItems(items, shipTo) {
       _client: 'Please order up to ' + MAX_COMMISSIONS_PER_ORDER + ' commissions at a time.',
     });
   }
+  if (items.filter((it) => it && it.collectionId === PARTNERSHIP_ID).length > MAX_ART_LINES_PER_ORDER) {
+    throw Object.assign(new Error('too_many_art'), {
+      _client: 'Please order up to ' + MAX_ART_LINES_PER_ORDER + ' different Art of Partnership prints at a time.',
+    });
+  }
   const lines = items.map((it) => {
     if (it && it.collectionId === COMMISSION_ID) return priceCommission(it);
+    if (it && it.collectionId === PARTNERSHIP_ID) return priceArt(it);
     if (!it || !it.collectionId || !COLLECTIONS[it.collectionId]) {
       throw Object.assign(new Error('bad_collection'), { _client: 'Invalid item in cart' });
     }
@@ -190,6 +198,65 @@ function priceCommission(it) {
 }
 
 /**
+ * An Art of Partnership print: the original, or personalised with the
+ * customer's horse colouring. Priced from the sizeId alone.
+ */
+function priceArt(it) {
+  const piece = PARTNERSHIP_PIECES[it.pieceId];
+  if (!piece) throw Object.assign(new Error('bad_piece'), { _client: 'Please choose an artwork.' });
+  const size = PARTNERSHIP_SIZES[it.sizeId];
+  if (!size) throw Object.assign(new Error('bad_size'), { _client: 'Please choose a size.' });
+  const pres = PARTNERSHIP_PRESENTATIONS[it.presentation] || PARTNERSHIP_PRESENTATIONS.rolled;
+  const personalised = !!it.personalised;
+  const coat = personalised ? (COAT_COLOURS.find((c) => c === it.coat) || '') : '';
+  const mane = personalised ? (MANE_COLOURS.find((c) => c === it.mane) || '') : '';
+  if (personalised && !coat) {
+    throw Object.assign(new Error('no_coat'), { _client: "Please choose your horse's coat colour." });
+  }
+  if (personalised && !mane) {
+    throw Object.assign(new Error('no_mane'), { _client: "Please choose your horse's mane and tail colour." });
+  }
+  const qty = clampQty(it.qty);
+  return {
+    collectionId: PARTNERSHIP_ID,
+    collection: 'The Art of Partnership',
+    design: piece + (personalised ? ' (personalised)' : ''),
+    model: size.label,
+    finish: pres.label,
+    image: clean(it.image, 500),
+    qty,
+    unit_amount_cents: size.cents,
+    amount_cents: size.cents * qty,
+    art: {
+      piece,
+      size: size.label + ' (' + size.inches + ')',
+      shipSize: size.ship,
+      quoted: pres.quoted,
+      presentation: pres.label + (pres.quoted ? ' (QUOTE NEEDED: framing + courier)' : ''),
+      colouring: personalised ? 'Personalised. Coat: ' + coat + '. Mane & tail: ' + mane : 'Original colouring',
+      photoUrl: personalised ? cleanPhotoUrl(it.photoUrl) : '',
+      notes: personalised ? clean(String(it.notes || '').replace(/[\r\n\t]+/g, ' '), 200) : '',
+    },
+  };
+}
+
+/**
+ * Stripe metadata for Art of Partnership lines: one summary key per line
+ * (plus the reference photo when given), to stay inside Stripe's 50 keys.
+ */
+function artMetadata(lines) {
+  const md = {};
+  lines.filter((l) => l.art).forEach((l, n) => {
+    const a = l.art;
+    const k = 'art_' + (n + 1);
+    md[k] = clean([a.piece, a.size, a.presentation, a.colouring, a.notes ? 'Notes: ' + a.notes : '', 'Qty ' + l.qty]
+      .filter(Boolean).join(' | '), 500);
+    if (a.photoUrl) md[k + '_photo'] = a.photoUrl;
+  });
+  return md;
+}
+
+/**
  * Stripe metadata for the commission lines in a bag: one set of keys per
  * print (Stripe allows 50 keys, 500 chars each), so the order can be
  * fulfilled straight from the Dashboard, admin, or the Zapier alert.
@@ -232,9 +299,10 @@ async function quoteBag(stripe, items, promo_code, shipTo) {
   const { discountCents: bagDiscount } = applyPromo(priced.subtotal, bagPromo);
   const bagFinalTotal = priced.subtotal - bagDiscount + priced.shipping;
   const hasCommission = priced.lines.some((l) => l.collectionId === COMMISSION_ID);
+  const hasArt = priced.lines.some((l) => l.collectionId === PARTNERSHIP_ID);
 
   const bagMetadata = {
-    order_type: hasCommission ? 'commission' : 'standard',
+    order_type: hasCommission ? 'commission' : (hasArt ? 'art_print' : 'standard'),
     // Keep the webhook welcome-email contract: name from the first line.
     collection_id: first.collectionId,
     collection: first.collection,
@@ -248,8 +316,9 @@ async function quoteBag(stripe, items, promo_code, shipTo) {
       c: l.collectionId, d: clean(l.design, 30), m: clean(l.model, 24), q: l.qty,
     }))), 480),
     shipping_cents: String(priced.shipping),
-    ...(hasCommission ? { ship_zone: priced.zone } : {}),
+    ...(hasCommission || hasArt ? { ship_zone: priced.zone } : {}),
     ...commissionMetadata(priced.lines),
+    ...artMetadata(priced.lines),
     ...(bagPromo ? {
       promo_code: bagPromo.code,
       promo_discount_cents: String(bagDiscount),
@@ -257,17 +326,17 @@ async function quoteBag(stripe, items, promo_code, shipTo) {
       stripe_coupon: bagPromo.coupon_id || '',
     } : {}),
   };
-  return { priced, description, bagMetadata, bagFinalTotal, bagPromo, bagDiscount, first, hasCommission };
+  return { priced, description, bagMetadata, bagFinalTotal, bagPromo, bagDiscount, first, hasCommission, hasArt };
 }
 
 /** The JSON the checkout page renders for a priced bag. */
 function bagResponse(quote, promo_code) {
-  const { priced, description, bagFinalTotal, bagPromo, bagDiscount, first, hasCommission } = quote;
+  const { priced, description, bagFinalTotal, bagPromo, bagDiscount, first, hasCommission, hasArt } = quote;
   return {
     amount: bagFinalTotal,
     subtotal: priced.subtotal,
     shipping: priced.shipping,
-    ship_zone: hasCommission ? priced.zone : null,
+    ship_zone: hasCommission || hasArt ? priced.zone : null,
     discount_cents: bagDiscount,
     promo_code: bagPromo ? bagPromo.code : null,
     promo_applied: !!bagPromo,
@@ -276,7 +345,7 @@ function bagResponse(quote, promo_code) {
     currency: 'usd',
     description,
     // Display fields only; the commission details stay server-side.
-    items: priced.lines.map(({ commission, ...rest }) => rest),
+    items: priced.lines.map(({ commission, art, ...rest }) => rest),
     image: first.image || '',
   };
 }

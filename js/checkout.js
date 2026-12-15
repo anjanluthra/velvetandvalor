@@ -73,7 +73,8 @@
         if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
           parsed.items = parsed.items.map((i) => ({
             collectionId: i.collectionId,
-            collection: i.collectionId === 'commission' ? 'Private Commission' : (i.collection || i.name || ''),
+            collection: i.collectionId === 'commission' ? 'Private Commission'
+              : i.collectionId === 'partnership' ? 'The Art of Partnership' : (i.collection || i.name || ''),
             design: i.design || '',
             model: i.model || '',
             finish: i.finish || 'Glossy',
@@ -91,6 +92,17 @@
               furryPhotoUrl: i.furryPhotoUrl || '',
               horseName: i.horseName || '',
               nameColour: i.nameColour || '',
+            } : {}),
+            // Art of Partnership print fields (server prices from sizeId).
+            ...(i.collectionId === 'partnership' ? {
+              pieceId: i.pieceId || '',
+              sizeId: i.sizeId || '',
+              presentation: i.presentation || 'rolled',
+              personalised: !!i.personalised,
+              coat: i.coat || '',
+              mane: i.mane || '',
+              photoUrl: i.photoUrl || '',
+              notes: i.notes || '',
             } : {}),
           }));
         }
@@ -222,6 +234,19 @@
         }
       }
     }
+    // Art of Partnership prints: rolled ones share one tube; frames are quoted.
+    if (bagItems.some((i) => i.collectionId === 'partnership')) {
+      const note = document.querySelector('.checkout-summary-note');
+      if (note) {
+        const artNote = 'Art of Partnership prints ship rolled in a tube with tracking, priced by your delivery country.'
+          + (bagItems.some((i) => i.collectionId === 'partnership' && i.presentation && i.presentation !== 'rolled')
+            ? ' Classic frame and acrylic editions are quoted separately: we will email your quote within 48 hours.'
+            : '');
+        note.textContent = bagItems.some((i) => i.collectionId === 'commission')
+          ? note.textContent + ' ' + artNote
+          : artNote;
+      }
+    }
   } else {
     // Order summary from cart
     const summaryImg = document.getElementById('summaryImage');
@@ -265,7 +290,7 @@
      shipping calculator (or the UK), then is re-priced on the server as
      soon as the Address Element reports a country. Cases-only bags have
      flat shipping and skip all of this. */
-  const hasPrints = !!(bagItems && bagItems.some((i) => i.collectionId === 'commission'));
+  const hasPrints = !!(bagItems && bagItems.some((i) => i.collectionId === 'commission' || i.collectionId === 'partnership'));
   let shipTo = '';
   try { shipTo = localStorage.getItem('vv_ship_zone') || ''; } catch (e) {}
   let pricedShipTo = shipTo;   // what the current PaymentIntent is priced for

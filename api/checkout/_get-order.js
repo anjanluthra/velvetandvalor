@@ -60,6 +60,7 @@ module.exports = async (req, res) => {
         model: (pi.metadata && pi.metadata.model) || null,
         is_custom: (pi.metadata && pi.metadata.order_type === 'custom_portrait') || false,
         is_commission: (pi.metadata && pi.metadata.order_type === 'commission') || false,
+        is_art_print: (pi.metadata && pi.metadata.order_type === 'art_print') || false,
       };
     } else {
       // Legacy Checkout Session flow — kept working so past orders resolve.

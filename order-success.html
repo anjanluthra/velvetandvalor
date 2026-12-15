@@ -164,6 +164,7 @@
       <ul class="nav-links" role="list">
         <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
         <li><a href="/private-commissions" class="nav-link">Commissions</a></li>
+        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
         <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
@@ -275,6 +276,9 @@
           // Payment is confirmed — empty the bag.
           if (window.vvCart && typeof window.vvCart.clear === 'function') {
             try { window.vvCart.clear(); } catch (e) {}
+          }
+          if (data.is_art_print) {
+            setText('successShippingNote', 'Your Art of Partnership print is being prepared in the studio, and we will email you when it ships. If you chose a classic frame or acrylic, we will email your quote for the framing and delivery within 48 hours.');
           }
           if (data.is_commission) {
             setText('successShippingNote', 'Your commission is now in the studio. We will email you if we need any more reference, and your artwork ships within 7 days. Framing can be arranged separately: just reply to your confirmation email.');

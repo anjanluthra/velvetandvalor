@@ -3173,3 +3173,19 @@
   .as-featured-covers { gap: 14px; }
   .as-featured-cover-wrap { max-width: 180px; }
 }
+
+/* ─── The Art of Partnership: parchment ground, image on the right ─── */
+.home-partnership { background: #F4EFE6; }
+.home-partnership::before { background: none; }
+.home-partnership .home-commissions-inner { grid-template-columns: 1fr 1.05fr; }
+.home-partnership .home-commissions-media { order: 2; box-shadow: 0 32px 70px -30px rgba(4, 13, 28, 0.45); }
+.home-partnership .home-commissions-eyebrow { color: #116868; }
+.home-partnership .home-commissions-title { color: #071428; }
+.home-partnership .home-commissions-title em { color: #1A9090; }
+.home-partnership .home-commissions-sub { color: rgba(7, 20, 40, 0.68); }
+.home-partnership .home-commissions-meta { color: rgba(7, 20, 40, 0.6); border-color: #E5DDD0; }
+.home-partnership .home-commissions-meta em { color: #116868; }
+@media (max-width: 900px) {
+  .home-partnership .home-commissions-inner { grid-template-columns: 1fr; }
+  .home-partnership .home-commissions-media { order: 0; }
+}

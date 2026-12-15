@@ -305,6 +305,9 @@ window.addEventListener('unhandledrejection', function (e) {
         <button class="mega-rail-item" data-panel="commissions" type="button">
           <span class="mega-rail-ico">${customIco}</span><span class="mega-rail-label">Private Commissions</span><span class="mega-rail-arrow">&rsaquo;</span>
         </button>
+        <button class="mega-rail-item" data-panel="partnership" type="button">
+          <span class="mega-rail-ico">${customIco}</span><span class="mega-rail-label">The Art of Partnership</span><span class="mega-rail-arrow">&rsaquo;</span>
+        </button>
       </div>
       <div class="mega-panels">
         <div class="mega-panel active" data-panel="iphone">
@@ -356,6 +359,19 @@ window.addEventListener('unhandledrejection', function (e) {
             </a>
             <a class="mega-img-fill" href="/private-commissions" aria-label="Private commissions">
               <img data-src="/images/private-commissions-hero.webp?v=2" alt="Framed abstract equestrian portrait" />
+            </a>
+          </div>
+        </div>
+        <div class="mega-panel" data-panel="partnership">
+          <div class="mega-split">
+            <a class="mega-custom" href="/art-of-partnership">
+              <span class="mega-coll-kicker">New collection &middot; From $125</span>
+              <span class="mega-custom-title">The Art of Partnership</span>
+              <span class="mega-custom-text">Two hearts. One purpose. Overhead art prints of horse and rider in the arena, in the original colouring or personalised to your own horse.</span>
+              <span class="mega-custom-cta">Discover the collection &rarr;</span>
+            </a>
+            <a class="mega-img-fill" href="/art-of-partnership" aria-label="The Art of Partnership">
+              <img data-src="/images/partnership/grand-prix-framed.webp" alt="The Grand Prix art print in a classic frame" />
             </a>
           </div>
         </div>

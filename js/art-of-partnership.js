@@ -19,7 +19,7 @@
   const PRESENTATIONS = {
     rolled:  { name: 'The Signature Print',              short: 'Signature Print', img: 'framed' },
     classic: { name: 'The Classic Framed Edition',       short: 'Classic Frame',   img: 'framed' },
-    acrylic: { name: 'The Contemporary Acrylic Edition', short: 'Acrylic',         img: 'acrylic' },
+    acrylic: { name: 'The Contemporary Edition',         short: 'Contemporary',    img: 'acrylic' },
   };
   // Rolled-print tube shipping by zone (USD cents). 50x70 ships at the 60x90 rate.
   const SHIP = {
@@ -121,7 +121,7 @@
     $('aopQArt').textContent = sz ? fmtUsd(sz.cents) + ' (' + sz.label + ')' : '—';
     $('aopQShipLabel').textContent = zone ? 'Shipping to ' + ZONES[zone] : 'Shipping';
     if (pres !== 'rolled') {
-      $('aopQShip').textContent = 'Quoted with the ' + (pres === 'classic' ? 'frame' : 'acrylic');
+      $('aopQShip').textContent = 'Quoted with the frame';
       $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) + ' + quote' : '—';
       shipNote.textContent = 'Frames are quoted separately. We will email your quote for a frame separately if required.';
       return;

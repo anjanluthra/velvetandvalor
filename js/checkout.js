@@ -239,9 +239,12 @@
     if (bagItems.some((i) => i.collectionId === 'partnership')) {
       const note = document.querySelector('.checkout-summary-note');
       if (note) {
-        const artNote = 'Art of Partnership prints ship rolled in a tube with tracking, priced by your delivery country.'
-          + (bagItems.some((i) => i.collectionId === 'partnership' && i.presentation && i.presentation !== 'rolled')
-            ? ' Frames are quoted separately: we will email your quote for a frame separately if required.'
+        const arts = bagItems.filter((i) => i.collectionId === 'partnership');
+        const framed = arts.some((i) => i.presentation && i.presentation !== 'rolled');
+        const rolled = arts.some((i) => !i.presentation || i.presentation === 'rolled');
+        const artNote = (rolled ? 'Rolled Art of Partnership prints ship in a tube with tracking, priced by your delivery country.' : '')
+          + (framed
+            ? (rolled ? ' ' : '') + 'For framed pieces you pay for the artwork today. After you order, we will be in touch by email to arrange your frame, with a quote covering the frame and its delivery.'
             : '');
         note.textContent = bagItems.some((i) => i.collectionId === 'commission')
           ? note.textContent + ' ' + artNote

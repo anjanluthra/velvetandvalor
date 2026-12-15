@@ -157,10 +157,12 @@
     regionBtns.forEach((b) => b.setAttribute('aria-checked', b.getAttribute('data-zone') === zone ? 'true' : 'false'));
     $('aopQArt').textContent = sz ? fmtUsd(sz.cents) + ' (' + sz.label + ')' : '—';
     $('aopQShipLabel').textContent = zone ? 'Shipping to ' + ZONES[zone] : 'Shipping';
+    const totalLabel = document.querySelector('.aop-quote-total dt');
+    if (totalLabel) totalLabel.textContent = pres !== 'rolled' ? 'Due today' : 'Estimated total';
     if (pres !== 'rolled') {
-      $('aopQShip').textContent = 'Quoted with the frame';
-      $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) + ' + quote' : '—';
-      shipNote.textContent = 'Frames are quoted separately. We will email your quote for a frame separately if required.';
+      $('aopQShip').textContent = 'Included in your frame quote';
+      $('aopQTotal').textContent = sz ? fmtUsd(sz.cents) : '—';
+      shipNote.textContent = 'Today you pay for the artwork only. After you order, we will be in touch by email to arrange your frame, with a quote covering the frame and its delivery to you.';
       return;
     }
     shipNote.textContent = defaultShipNote;
@@ -224,7 +226,7 @@
     });
     $('aopSuccessText').textContent = PIECES[piece].name + ' (' + sz.label + ', ' + presentationName()
       + (personalised ? ', personalised: ' + coat + ' horse, ' + mane + ' mane and tail, ' + riderHair + ' rider hair' : '')
-      + ') is in your bag.' + (pres !== 'rolled' ? ' We will email your quote for the frame separately.' : '');
+      + ') is in your bag.' + (pres !== 'rolled' ? ' We will be in touch by email to arrange your frame, with a quote covering the frame and its delivery.' : '');
     form.hidden = true;
     $('aopSuccess').hidden = false;
     $('aopSuccess').scrollIntoView({ behavior: 'smooth', block: 'center' });

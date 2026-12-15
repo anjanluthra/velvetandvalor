@@ -1,26 +1,35 @@
 /* ============================================================
    VELVET & VALOR — The Art of Partnership
-   Warm gallery ivory, graded-sand gold, brand ink navy and teal.
+   Brand palette (brand/README.md): navy and parchment sections in
+   rhythm, one Signature Teal accent, Playfair Display + Inter.
    Inherits the nav, banner and footer from style.css.
    ============================================================ */
 
 :root {
-  --aop-ivory:      #f6f0e6;
-  --aop-ivory-deep: #efe5d4;
-  --aop-sand:       #d9a877;
-  --aop-sand-soft:  rgba(201, 146, 92, 0.16);
-  --aop-bronze:     #8a5a32;
-  --aop-ink:        #0a1424;
-  --aop-ink-soft:   rgba(10, 20, 36, 0.72);
-  --aop-ink-faint:  rgba(10, 20, 36, 0.48);
-  --aop-line:       rgba(10, 20, 36, 0.12);
-  --aop-teal:       #0e8079;
-  --aop-teal-soft:  rgba(14, 128, 121, 0.12);
-  --aop-serif:      'Playfair Display', Georgia, 'Times New Roman', serif;
-  --aop-sans:       'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Brand tokens (brand/tokens.css): navy and parchment, one teal accent. */
+  --aop-navy:        #071428;
+  --aop-navy-mid:    #0C1E3A;
+  --aop-parchment:   #F4EFE6;
+  --aop-line:        #E5DDD0;
+  --aop-ivory:       #DED0BD;
+  --aop-white:       #FFFFFF;
+  --aop-ink:         #071428;
+  --aop-ink-soft:    rgba(7, 20, 40, 0.68);
+  --aop-ink-faint:   rgba(7, 20, 40, 0.48);
+  --aop-teal:        #1A9090;
+  --aop-teal-bright: #22AAAA;
+  --aop-teal-pale:   #7FCDCD;
+  --aop-teal-dark:   #116868;
+  --aop-on-dark:       #FFFFFF;
+  --aop-on-dark-soft:  rgba(255, 255, 255, 0.80);
+  --aop-on-dark-faint: rgba(255, 255, 255, 0.55);
+  /* Accent for small text and emphasis on the current ground. */
+  --aop-accent:      var(--aop-teal-dark);
+  --aop-serif:       'Playfair Display', Georgia, 'Times New Roman', serif;
+  --aop-sans:        'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-html, body.aop { background: var(--aop-ivory); }
+html, body.aop { background: var(--aop-parchment); }
 body.aop { color: var(--aop-ink); }
 body.aop main { display: block; }
 /* The nav keeps its navy bar from the first pixel (the page under it is light). */
@@ -31,6 +40,7 @@ body.aop .nav.scrolled {
   -webkit-backdrop-filter: blur(24px);
 }
 body.aop .grain { opacity: 0.02; }
+/* Card shadows in the brand's neutral navy, not warm brown. */
 
 /* ─────────── Shared type ─────────── */
 .aop-eyebrow {
@@ -38,9 +48,26 @@ body.aop .grain { opacity: 0.02; }
   font-family: var(--aop-sans);
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.32em;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--aop-bronze);
+  color: var(--aop-accent);
+}
+/* Centred section heads carry the site's flanking hairlines. */
+.aop-section-head .aop-eyebrow,
+.aop-story .aop-eyebrow,
+.aop-yours .aop-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.aop-section-head .aop-eyebrow::before, .aop-section-head .aop-eyebrow::after,
+.aop-yours .aop-eyebrow::before, .aop-yours .aop-eyebrow::after {
+  content: '';
+  width: 40px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
 }
 .aop-h2 {
   margin: 0;
@@ -51,7 +78,7 @@ body.aop .grain { opacity: 0.02; }
   letter-spacing: -0.01em;
   color: var(--aop-ink);
 }
-.aop-h2 em, .aop-hero-title em { font-style: italic; color: var(--aop-bronze); }
+.aop-h2 em, .aop-hero-title em, .aop-quote em, .aop-closing em { font-style: italic; color: var(--aop-teal); }
 .aop-section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; padding: 0 24px; }
 
 .aop-btn, .aop-submit {
@@ -62,10 +89,10 @@ body.aop .grain { opacity: 0.02; }
   padding: 17px 34px;
   border: 0;
   border-radius: 0;
-  background: var(--aop-ink);
-  color: var(--aop-ivory);
+  background: var(--aop-teal);
+  color: var(--aop-navy);
   font-family: var(--aop-sans);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -73,7 +100,7 @@ body.aop .grain { opacity: 0.02; }
   cursor: pointer;
   transition: background 0.3s ease, transform 0.3s ease;
 }
-.aop-btn:hover, .aop-submit:hover { background: var(--aop-teal); }
+.aop-btn:hover, .aop-submit:hover { background: var(--aop-teal-bright); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(26, 144, 144, 0.28); }
 .aop-link {
   padding: 0;
   border: 0;
@@ -83,7 +110,7 @@ body.aop .grain { opacity: 0.02; }
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--aop-teal);
+  color: var(--aop-teal-dark);
   text-decoration: none;
   cursor: pointer;
 }
@@ -132,13 +159,13 @@ body.aop .grain { opacity: 0.02; }
   display: block;
   width: 100%;
   height: auto;
-  box-shadow: 0 40px 80px -40px rgba(58, 36, 18, 0.55);
+  box-shadow: 0 40px 80px -40px rgba(4, 13, 28, 0.55);
 }
 
 /* ============================================================
    STORY + DETAIL
    ============================================================ */
-.aop-story { background: var(--aop-ivory-deep); padding: clamp(72px, 10vw, 136px) 24px; }
+.aop-story { background: var(--aop-parchment); padding: clamp(72px, 10vw, 136px) 24px; }
 .aop-story-inner { max-width: 760px; margin: 0 auto; text-align: center; }
 .aop-story-lead {
   margin: 0 0 32px;
@@ -174,7 +201,7 @@ body.aop .grain { opacity: 0.02; }
   display: block;
   width: 100%;
   height: auto;
-  box-shadow: 0 2px 0 rgba(255,255,255,0.6) inset, 0 30px 60px -36px rgba(58, 36, 18, 0.6);
+  box-shadow: 0 2px 0 rgba(255,255,255,0.6) inset, 0 30px 60px -36px rgba(4, 13, 28, 0.6);
 }
 .aop-detail-copy p { margin: 0 0 18px; max-width: 52ch; }
 .aop-quote {
@@ -191,7 +218,7 @@ body.aop .grain { opacity: 0.02; }
 /* ============================================================
    THE COLLECTION — the two pieces
    ============================================================ */
-.aop-collection { padding: clamp(72px, 9vw, 128px) 48px; background: #fbf7f0; }
+.aop-collection { padding: clamp(72px, 9vw, 128px) 48px; background: var(--aop-navy); }
 .aop-pieces {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -218,7 +245,7 @@ body.aop .grain { opacity: 0.02; }
   font-family: var(--aop-serif) !important;
   font-style: italic;
   font-size: 1.15rem !important;
-  color: var(--aop-bronze) !important;
+  color: var(--aop-accent) !important;
 }
 .aop-piece-copy p { margin: 0 0 14px; max-width: 52ch; }
 .aop-piece-copy .aop-link { display: inline-block; margin-top: 10px; }
@@ -228,22 +255,17 @@ body.aop .grain { opacity: 0.02; }
    ============================================================ */
 .aop-yours {
   padding: clamp(80px, 10vw, 140px) 24px;
-  background: var(--aop-ink);
-  color: var(--aop-ivory);
+  background: var(--aop-parchment);
   text-align: center;
 }
 .aop-yours-inner { max-width: 720px; margin: 0 auto; }
-.aop-yours .aop-eyebrow { color: var(--aop-sand); }
-.aop-yours .aop-h2 { color: var(--aop-ivory); }
-.aop-yours .aop-h2 em { color: var(--aop-sand); }
 .aop-yours-lead {
   margin: 22px 0 22px !important;
   font-family: var(--aop-serif) !important;
   font-style: italic;
   font-size: 1.3rem !important;
-  color: var(--aop-ivory) !important;
+  color: var(--aop-ink) !important;
 }
-.aop-yours p { color: rgba(246, 240, 230, 0.74); }
 
 /* ============================================================
    THREE WAYS TO DISPLAY
@@ -260,7 +282,7 @@ body.aop .grain { opacity: 0.02; }
   margin: 0 0 24px;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: var(--aop-ivory-deep);
+  background: var(--aop-parchment);
 }
 .aop-way-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .aop-way-media--flat { display: flex; align-items: center; justify-content: center; padding: 11% 16%; }
@@ -268,7 +290,7 @@ body.aop .grain { opacity: 0.02; }
   width: auto;
   height: 100%;
   object-fit: contain;
-  box-shadow: 0 24px 40px -24px rgba(58, 36, 18, 0.55);
+  box-shadow: 0 24px 40px -24px rgba(4, 13, 28, 0.55);
 }
 .aop-way-title {
   margin: 0 0 10px;
@@ -283,13 +305,13 @@ body.aop .grain { opacity: 0.02; }
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--aop-bronze);
+  color: var(--aop-accent);
 }
 
 /* ============================================================
    ORDER — preview + configurator
    ============================================================ */
-.aop-order { padding: clamp(72px, 9vw, 128px) 48px; background: var(--aop-ivory-deep); scroll-margin-top: 80px; }
+.aop-order { padding: clamp(72px, 9vw, 128px) 48px; background: var(--aop-parchment); scroll-margin-top: 80px; }
 .aop-order-sub {
   margin: 18px 0 0;
   font-family: var(--aop-sans);
@@ -312,7 +334,7 @@ body.aop .grain { opacity: 0.02; }
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f9f4ec;
+  background: var(--aop-white);
   overflow: hidden;
 }
 .aop-preview-figure img {
@@ -326,7 +348,7 @@ body.aop .grain { opacity: 0.02; }
 .aop-preview-figure.is-flat img {
   width: auto;
   object-fit: contain;
-  box-shadow: 0 28px 50px -28px rgba(58, 36, 18, 0.6);
+  box-shadow: 0 28px 50px -28px rgba(4, 13, 28, 0.6);
 }
 .aop-preview-figure img.is-swapping { opacity: 0; }
 .aop-preview-cap {
@@ -391,7 +413,7 @@ body.aop .grain { opacity: 0.02; }
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--aop-bronze);
+  color: var(--aop-accent);
 }
 .aop-optional {
   font-weight: 400;
@@ -406,7 +428,7 @@ body.aop .grain { opacity: 0.02; }
   line-height: 1.6;
   color: var(--aop-ink-faint);
 }
-.aop-help a { color: var(--aop-teal); }
+.aop-help a { color: var(--aop-teal-dark); }
 
 /* Choice cards */
 .aop-cards { display: grid; gap: 12px; }
@@ -424,11 +446,11 @@ body.aop .grain { opacity: 0.02; }
   min-height: 84px;
   padding: 16px 12px;
   border: 1px solid var(--aop-line);
-  background: #fbf8f2;
+  background: var(--aop-white);
   text-align: center;
   transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
-.aop-card:hover .aop-card-inner { border-color: rgba(10, 20, 36, 0.32); }
+.aop-card:hover .aop-card-inner { border-color: rgba(7, 20, 40, 0.32); }
 .aop-card input:checked + .aop-card-inner {
   border-color: var(--aop-ink);
   background: #fff;
@@ -452,7 +474,7 @@ body.aop .grain { opacity: 0.02; }
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  color: var(--aop-bronze);
+  color: var(--aop-accent);
 }
 .aop-card-piece { padding: 12px 12px 16px; }
 .aop-card-piece img {
@@ -461,10 +483,10 @@ body.aop .grain { opacity: 0.02; }
   max-width: 120px;
   height: auto;
   margin: 0 0 12px;
-  box-shadow: 0 10px 20px -12px rgba(58, 36, 18, 0.6);
+  box-shadow: 0 10px 20px -12px rgba(4, 13, 28, 0.6);
 }
 .aop-card-size { min-height: 140px; justify-content: flex-end; }
-.aop-size-vis { display: block; margin-bottom: 10px; background: linear-gradient(160deg, #e3b583, #c98f5b); }
+.aop-size-vis { display: block; margin-bottom: 10px; background: var(--aop-ivory); }
 .aop-size-s { width: 30px; height: 42px; }
 .aop-size-m { width: 36px; height: 54px; }
 .aop-size-l { width: 46px; height: 69px; }
@@ -473,8 +495,8 @@ body.aop .grain { opacity: 0.02; }
 .aop-personal {
   margin-top: 18px;
   padding: 6px 22px 24px;
-  border-left: 2px solid var(--aop-sand);
-  background: rgba(255, 255, 255, 0.5);
+  border-left: 2px solid var(--aop-teal);
+  background: rgba(255, 255, 255, 0.55);
 }
 .aop-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .aop-chip {
@@ -484,7 +506,7 @@ body.aop .grain { opacity: 0.02; }
   min-height: 40px;
   padding: 8px 14px 8px 9px;
   border: 1px solid var(--aop-line);
-  border-radius: 999px;
+  border-radius: 0;
   background: #fff;
   font-family: var(--aop-sans);
   font-size: 0.84rem;
@@ -493,7 +515,7 @@ body.aop .grain { opacity: 0.02; }
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.aop-chip:hover { border-color: rgba(10, 20, 36, 0.35); }
+.aop-chip:hover { border-color: rgba(7, 20, 40, 0.35); }
 .aop-chip.is-selected { border-color: var(--aop-ink); box-shadow: inset 0 0 0 1px var(--aop-ink); }
 .aop-chip:focus-visible { outline: 2px solid var(--aop-teal); outline-offset: 2px; }
 .aop-chip-dot {
@@ -501,7 +523,7 @@ body.aop .grain { opacity: 0.02; }
   height: 22px;
   border-radius: 50%;
   background: var(--c);
-  box-shadow: inset 0 0 0 1px rgba(10, 20, 36, 0.14), inset 0 -4px 6px rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(7, 20, 40, 0.14), inset 0 -4px 6px rgba(0, 0, 0, 0.16);
   flex: none;
 }
 .aop-input {
@@ -525,7 +547,7 @@ body.aop .grain { opacity: 0.02; }
   gap: 10px;
   min-height: 44px;
   padding: 10px 20px;
-  border: 1px dashed rgba(10, 20, 36, 0.4);
+  border: 1px dashed rgba(7, 20, 40, 0.4);
   background: #fff;
   font-family: var(--aop-sans);
   font-size: 0.84rem;
@@ -551,7 +573,7 @@ body.aop .grain { opacity: 0.02; }
   cursor: pointer;
 }
 .aop-upload-status { margin: 10px 0 0; font-family: var(--aop-sans); font-size: 0.82rem; color: var(--aop-ink-faint); }
-.aop-upload-status.is-ok { color: var(--aop-teal); }
+.aop-upload-status.is-ok { color: var(--aop-teal-dark); }
 .aop-upload-status.is-err { color: #a3332b; }
 
 /* Backlight checkbox */
@@ -635,7 +657,7 @@ body.aop .grain { opacity: 0.02; }
   line-height: 1.4;
   color: var(--aop-ink);
 }
-.aop-closing em { color: var(--aop-bronze); }
+.aop-closing em { color: var(--aop-accent); }
 
 /* ============================================================
    RESPONSIVE
@@ -673,3 +695,45 @@ body.aop .grain { opacity: 0.02; }
   .aop-piece-media img, .aop-preview-figure img { transition: none; }
 }
 
+
+/* ============================================================
+   NAVY SECTIONS — the site's dark ground: white ink, teal accents
+   ============================================================ */
+.aop-dark {
+  --aop-accent: var(--aop-teal-pale);
+  background: var(--aop-navy) !important;
+  color: var(--aop-on-dark);
+}
+.aop-dark .aop-eyebrow { color: var(--aop-teal); }
+.aop-dark .aop-h2,
+.aop-dark .aop-hero-title,
+.aop-dark .aop-piece-title,
+.aop-dark .aop-way-title,
+.aop-dark .aop-closing p { color: var(--aop-on-dark); }
+.aop-dark .aop-hero-sub { color: var(--aop-on-dark-soft); }
+.aop-dark .aop-hero-meta { color: var(--aop-on-dark-faint); }
+.aop-dark .aop-hero-meta strong { color: var(--aop-on-dark); }
+.aop-dark .aop-piece-copy p,
+.aop-dark .aop-way p { color: var(--aop-on-dark-soft); }
+.aop-dark .aop-piece-kicker { color: var(--aop-teal-pale) !important; }
+.aop-dark .aop-way .aop-way-price { color: var(--aop-teal-pale); }
+.aop-dark .aop-link { color: var(--aop-teal-pale); }
+.aop-dark .aop-link:hover { color: var(--aop-on-dark); }
+.aop-dark .aop-way-media { background: var(--aop-navy-mid); }
+.aop-dark .aop-hero-media img,
+.aop-dark .aop-piece-media img,
+.aop-dark .aop-way-media img { box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.7); }
+.aop-dark .aop-way-media--flat img { box-shadow: 0 24px 44px -22px rgba(0, 0, 0, 0.75); }
+.aop-closing.aop-dark { border-top: 1px solid rgba(26, 144, 144, 0.14); }
+/* The hero sits flush under the navy bar. */
+.aop-hero.aop-dark { max-width: none; padding-left: max(48px, calc((100% - 1320px) / 2 + 48px)); padding-right: max(48px, calc((100% - 1320px) / 2 + 48px)); }
+@media (max-width: 960px) {
+  .aop-hero.aop-dark { padding-left: 24px; padding-right: 24px; }
+}
+.aop-closing.aop-dark p { color: var(--aop-on-dark); }
+.aop-closing.aop-dark em { color: var(--aop-teal); }
+.aop-yours .aop-h2 em { color: var(--aop-teal); font-family: var(--aop-serif); font-size: 1em; }
+/* The story runs straight into the artwork detail (both on parchment). */
+.aop-story { padding-bottom: clamp(32px, 4vw, 56px); }
+.aop-detail { padding-top: clamp(24px, 3vw, 40px); }
+.aop-h2, .aop-hero-title, .aop-piece-title, .aop-way-title, .aop-story-lead, .aop-quote, .aop-closing p { -webkit-hyphens: none; hyphens: none; }

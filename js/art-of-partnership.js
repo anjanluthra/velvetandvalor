@@ -66,93 +66,6 @@
   const textOf = (el) => (el.value || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   [coatInput, maneInput, hairInput].forEach((el) => el.addEventListener('input', hideError));
 
-  /* ── Photo upload (optional): same pipeline as commissions ── */
-  let photoUrl = '';
-  const photoInput = $('aop-photo');
-  const photoLabel = $('aopPhotoLabel');
-  const photoPrev = $('aopPhotoPrev');
-  const photoImg = $('aopPhotoImg');
-  const photoStatus = $('aopPhotoStatus');
-  const UPLOAD_LIMIT = 4 * 1024 * 1024;
-  function setPhotoStatus(msg, kind) {
-    photoStatus.textContent = msg || '';
-    photoStatus.classList.toggle('is-ok', kind === 'ok');
-    photoStatus.classList.toggle('is-err', kind === 'err');
-  }
-  function compressImage(file, maxSide, quality) {
-    return new Promise((resolve) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const w0 = img.naturalWidth, h0 = img.naturalHeight;
-          const scale = Math.min(1, maxSide / Math.max(w0, h0));
-          const c = document.createElement('canvas');
-          c.width = Math.round(w0 * scale); c.height = Math.round(h0 * scale);
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0, c.width, c.height);
-          c.toBlob((blob) => { URL.revokeObjectURL(url); resolve(blob || null); }, 'image/jpeg', quality);
-        } catch (e) { URL.revokeObjectURL(url); resolve(null); }
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
-      img.src = url;
-    });
-  }
-  async function uploadPhoto(file) {
-    const isHeic = /heic|heif/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || '');
-    let body = file, type = file.type || 'image/jpeg', jpg = false;
-    if (file.size > UPLOAD_LIMIT || isHeic) {
-      let blob = await compressImage(file, 3000, 0.9);
-      if (blob && blob.size > UPLOAD_LIMIT) blob = await compressImage(file, 2400, 0.85);
-      if (blob && blob.size <= UPLOAD_LIMIT) { body = blob; type = 'image/jpeg'; jpg = true; }
-      else if (file.size > UPLOAD_LIMIT) throw new Error('That photo is too large to upload. Please choose a smaller version (under 4 MB).');
-    }
-    let safe = (file.name || 'horse.jpg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
-    if (jpg) safe = safe.replace(/\.[^.]+$/, '') + '.jpg';
-    const res = await fetch('/api/upload-photo', {
-      method: 'POST',
-      headers: { 'Content-Type': type, 'x-filename': 'partnership-' + Date.now() + '-' + safe },
-      body,
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed. Please try again, or email info@velvet-valor.com.');
-    return data.url;
-  }
-  photoInput.addEventListener('change', async () => {
-    const file = photoInput.files && photoInput.files[0];
-    if (!file) return;
-    if (!/^image\//.test(file.type) && !/\.hei[cf]$/i.test(file.name || '')) {
-      setPhotoStatus('Please choose an image file (JPEG, PNG, WEBP, HEIC).', 'err');
-      photoInput.value = '';
-      return;
-    }
-    try {
-      const r = new FileReader();
-      r.onload = (e) => { photoImg.src = e.target.result; photoPrev.hidden = false; };
-      r.readAsDataURL(file);
-    } catch (e) {}
-    photoUrl = '';
-    setPhotoStatus('Uploading…', '');
-    photoLabel.textContent = 'Uploading…';
-    try {
-      photoUrl = await uploadPhoto(file);
-      setPhotoStatus('✓ Photo uploaded.', 'ok');
-      photoLabel.textContent = 'Replace photo';
-    } catch (err) {
-      setPhotoStatus(err.message, 'err');
-      photoLabel.textContent = 'Upload photo';
-    }
-  });
-  $('aopPhotoRemove').addEventListener('click', () => {
-    photoUrl = '';
-    photoInput.value = '';
-    photoPrev.hidden = true;
-    photoImg.src = '';
-    setPhotoStatus('', '');
-    photoLabel.textContent = 'Upload photo';
-  });
-
   /* ── Shipping estimate ── */
   function guessZone() {
     try { const s = localStorage.getItem('vv_ship_zone'); if (s && SHIP[s]) return s; } catch (e) {}
@@ -252,12 +165,10 @@
       missing[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    if (personalised && /uploading/i.test(photoStatus.textContent || '')) { showError('Your photo is still uploading. Give it a moment, then try again.'); return; }
     if (!window.vvCart || typeof window.vvCart.add !== 'function') {
       showError('Your bag could not load. Please refresh the page, or email info@velvet-valor.com.');
       return;
     }
-    const markings = ($('aop-markings').value || '').trim().slice(0, 160);
     const pres = presentationId();
     window.vvCart.add({
       collectionId: 'partnership',
@@ -268,8 +179,8 @@
       coat: coat,
       mane: mane,
       riderHair: riderHair,
-      photoUrl: personalised ? photoUrl : '',
-      notes: personalised ? markings : '',
+      photoUrl: '',
+      notes: '',
       design: PIECES[piece].name + (personalised ? ' (personalised)' : ''),
       model: sz.label,
       finish: presentationName(),

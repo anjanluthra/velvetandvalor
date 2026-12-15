@@ -817,3 +817,26 @@ body.aop .grain { opacity: 0.02; }
 @media (prefers-reduced-motion: reduce) {
   .aop-slide { transition: none; transform: none; }
 }
+
+/* Personalisation note on each print card */
+.aop-piece-perso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 22px;
+  padding: 12px 14px;
+  border: 1px solid rgba(127, 205, 205, 0.35);
+  background: rgba(26, 144, 144, 0.08);
+  font-family: var(--aop-sans);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--aop-on-dark);
+}
+.aop-perso-mark {
+  flex: none;
+  width: 8px; height: 8px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--aop-teal);
+}

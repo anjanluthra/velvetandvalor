@@ -739,9 +739,9 @@ body.aop .grain { opacity: 0.02; }
 .aop-h2, .aop-hero-title, .aop-piece-title, .aop-way-title, .aop-story-lead, .aop-quote, .aop-closing p { -webkit-hyphens: none; hyphens: none; }
 
 /* Every image shows the whole frame: no cropping into the mock-ups. */
-.aop-way-media { aspect-ratio: 1087 / 1447; }
+.aop-way-media { aspect-ratio: 765 / 1024; }
 .aop-way-media img { object-fit: cover; object-position: center; }
-.aop-preview-figure { aspect-ratio: 1087 / 1447; }
+.aop-preview-figure { aspect-ratio: 765 / 1024; }
 .aop-card-piece img { width: 70%; max-width: 140px; box-shadow: none; }
 .aop-detail-art img { box-shadow: 0 30px 60px -36px rgba(4, 13, 28, 0.6); }
 
@@ -753,7 +753,7 @@ body.aop .grain { opacity: 0.02; }
 .aop-carousel { position: relative; }
 .aop-slides {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 765 / 1024;
   overflow: hidden;
   background: var(--aop-navy-mid);
   box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.7);

@@ -1114,3 +1114,82 @@ button.pc-success-link { background: transparent; cursor: pointer; }
   .pc-inkbtn--artist::after { inset: 29%; }
   .pc-ink-chosen { display: inline-block; margin-left: 8px; }
 }
+
+/* ============================================================
+   CROSS-SELL — The Art of Partnership prints
+   ============================================================ */
+.pc-aop {
+  background: var(--pc-navy-deep);
+  padding: 120px 48px 128px;
+  border-top: 1px solid var(--pc-ash);
+}
+.pc-aop-inner { max-width: 960px; margin: 0 auto; }
+.pc-aop-head { text-align: center; max-width: 680px; margin: 0 auto 56px; }
+.pc-aop-head .pc-intro-title { margin-bottom: 20px; }
+.pc-aop-head .pc-intro-title em { font-style: italic; color: var(--pc-gold); }
+.pc-aop-sub {
+  font-family: var(--pc-font-sans);
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--pc-cream-soft);
+  margin: 0;
+}
+.pc-aop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); }
+.pc-aop-card {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--pc-ash);
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+.pc-aop-card:hover { border-color: var(--pc-gold-soft); transform: translateY(-3px); }
+.pc-aop-card:focus-visible { outline: 2px solid var(--pc-gold); outline-offset: 3px; }
+.pc-aop-media { display: block; aspect-ratio: 765 / 1024; overflow: hidden; background: var(--pc-navy); }
+.pc-aop-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.pc-aop-card:hover .pc-aop-media img { transform: scale(1.03); }
+.pc-aop-body { display: flex; flex-direction: column; gap: 8px; padding: 24px 26px 28px; }
+.pc-aop-kicker {
+  font-family: var(--pc-font-sans);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--pc-cream-faint);
+}
+.pc-aop-title { font-family: var(--pc-font-serif); font-size: clamp(1.5rem, 2.4vw, 1.9rem); line-height: 1.15; color: var(--pc-cream); }
+.pc-aop-line { font-family: var(--pc-font-sans); font-size: 0.92rem; line-height: 1.6; color: var(--pc-cream-soft); }
+.pc-aop-cta {
+  margin-top: 10px;
+  font-family: var(--pc-font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pc-gold);
+}
+.pc-aop-all { text-align: center; margin: 44px 0 0; }
+.pc-aop-all a {
+  font-family: var(--pc-font-sans);
+  font-size: 0.85rem;
+  color: var(--pc-cream-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--pc-gold-soft);
+}
+.pc-aop-all a:hover { color: var(--pc-gold); }
+@media (max-width: 720px) {
+  .pc-aop { padding: 88px 24px 96px; }
+  .pc-aop-grid { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-aop-card, .pc-aop-media img { transition: none; }
+}
+
+/* After a commission is added: a quiet nudge to the prints */
+.pc-success-aop { margin: 36px auto 0; padding-top: 28px; max-width: 440px; border-top: 1px solid var(--pc-gold-soft); }
+.pc-success .pc-success-aop-label { font-size: 0.85rem; color: var(--pc-cream-faint); margin: 0 auto 10px; }
+.pc-success .pc-success-aop-links { margin: 0; font-family: var(--pc-font-serif); font-size: 1.15rem; color: var(--pc-cream-faint); }
+.pc-success-aop-links a { white-space: nowrap; color: var(--pc-cream); text-decoration: none; border-bottom: 1px solid var(--pc-gold-soft); margin: 0 8px; }
+.pc-success-aop-links a:hover { color: var(--pc-gold); border-bottom-color: var(--pc-gold); }

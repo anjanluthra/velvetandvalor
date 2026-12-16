@@ -20,7 +20,7 @@
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
-  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-11-ink3" />
+  <link rel="stylesheet" href="/css/private-commissions.css?v=v2026-12-16-aop" />
 
   <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
@@ -393,8 +393,52 @@
           <p>Your commission is waiting in your bag. Check out whenever you're ready.</p>
           <a href="/checkout" class="pc-submit pc-success-checkout" id="pcCheckoutNow">Checkout Now</a>
           <button type="button" class="pc-success-link" id="pcStartAnother">Start another commission</button>
+          <div class="pc-success-aop">
+            <p class="pc-success-aop-label">Complete the collection with an Art of Partnership print, from $125</p>
+            <p class="pc-success-aop-links">
+              <a href="/art-of-partnership?piece=grand-prix#aop-order">The Grand Prix</a>
+              <span aria-hidden="true">&middot;</span>
+              <a href="/art-of-partnership?piece=centre-line#aop-order">The Centre Line</a>
+            </p>
+          </div>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ─────────── CROSS-SELL — The Art of Partnership prints ─────────── -->
+    <section class="pc-aop" aria-labelledby="pc-aop-heading">
+      <div class="pc-aop-inner">
+        <header class="pc-aop-head">
+          <p class="pc-eyebrow pc-eyebrow-centered">The Art of Partnership</p>
+          <h2 id="pc-aop-heading" class="pc-intro-title">Two moments.<br /><em>One partnership.</em></h2>
+          <p class="pc-aop-sub">Fine-art prints of horse and rider, seen from above. In the original colouring, or personalised to your horse&rsquo;s coat, mane and tail and the rider&rsquo;s hair. From $125.</p>
+        </header>
+        <div class="pc-aop-grid">
+          <a class="pc-aop-card" href="/art-of-partnership?piece=grand-prix#aop-order">
+            <span class="pc-aop-media">
+              <img src="/images/opt/grand-prix-framed-600.webp" srcset="/images/opt/grand-prix-framed-600.webp 600w, /images/opt/grand-prix-framed-900.webp 900w, /images/partnership/grand-prix-framed.webp 1087w" sizes="(max-width: 720px) 88vw, 420px" alt="The Grand Prix: a grey horse and rider approaching a showjump, seen from above, in a classic black frame" loading="lazy" data-no-srcset />
+            </span>
+            <span class="pc-aop-body">
+              <span class="pc-aop-kicker">Showjumping</span>
+              <span class="pc-aop-title">The Grand Prix</span>
+              <span class="pc-aop-line">The moment before. A single fence, horse and rider united in focus.</span>
+              <span class="pc-aop-cta">Choose The Grand Prix <span aria-hidden="true">&rarr;</span></span>
+            </span>
+          </a>
+          <a class="pc-aop-card" href="/art-of-partnership?piece=centre-line#aop-order">
+            <span class="pc-aop-media">
+              <img src="/images/opt/centre-line-framed-600.webp" srcset="/images/opt/centre-line-framed-600.webp 600w, /images/partnership/centre-line-framed.webp 765w" sizes="(max-width: 720px) 88vw, 420px" alt="The Centre Line: a horse and rider in a dressage arena, seen from above, in a classic black frame" loading="lazy" data-no-srcset />
+            </span>
+            <span class="pc-aop-body">
+              <span class="pc-aop-kicker">Dressage</span>
+              <span class="pc-aop-title">The Centre Line</span>
+              <span class="pc-aop-line">Where harmony begins. Quiet concentration, balance, two moving as one.</span>
+              <span class="pc-aop-cta">Choose The Centre Line <span aria-hidden="true">&rarr;</span></span>
+            </span>
+          </a>
+        </div>
+        <p class="pc-aop-all"><a href="/art-of-partnership">Explore the collection</a></p>
       </div>
     </section>
 

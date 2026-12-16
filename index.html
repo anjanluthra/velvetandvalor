@@ -27,11 +27,10 @@
   <meta name="twitter:description" content="Artist-designed, limited edition equestrian phone cases from $48. Worldwide shipping available." />
   <meta name="twitter:image" content="https://www.velvet-valor.com/images/og-home.jpg" />
 
-  <!-- Preconnect to Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
   <!-- Stylesheets -->
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/home.css?v=v2026-12-15-aop" />
 
@@ -200,7 +199,7 @@
   }
   </script>
   <!-- Cookie consent + conditional analytics -->
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
 </head>
 <body>
@@ -240,8 +239,7 @@
       <!-- Links -->
       <ul class="nav-links" role="list">
         <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
+        <li><a href="/private-commissions" class="nav-link">Art Commissions</a></li>
         <li><a href="#story" class="nav-link">Our Story</a></li>
       </ul>
 
@@ -262,8 +260,12 @@
     <!-- Mobile menu -->
     <div class="nav-mobile-menu" aria-hidden="true">
       <a href="/collections/iphone-cases" class="nav-mobile-link">iPhone Cases</a>
-      <a href="/custom" class="nav-mobile-link">Custom Portrait</a>
-      <a href="/art-of-partnership" class="nav-mobile-link">Art Prints</a>
+      <a href="/collections/noble-steed" class="nav-mobile-sublink">Noble Steed Collection</a>
+      <a href="/custom" class="nav-mobile-sublink">Custom iPhone Artwork</a>
+      <a href="/private-commissions" class="nav-mobile-link">Art Commissions</a>
+      <a href="/private-commissions" class="nav-mobile-sublink">Your Horse, Your Art: Abstract Commissions</a>
+      <a href="/art-of-partnership?piece=grand-prix#aop-order" class="nav-mobile-sublink">The Grand Prix</a>
+      <a href="/art-of-partnership?piece=centre-line#aop-order" class="nav-mobile-sublink">The Centre Line</a>
       <a href="#story" class="nav-mobile-link">Our Story</a>
       <a href="/collections/iphone-cases" class="btn-primary" style="margin-top: 16px; text-align: center; display: block;">Shop Now</a>
     </div>
@@ -279,7 +281,7 @@
     <section class="home-commissions home-commissions-top" aria-labelledby="home-commissions-heading">
       <div class="home-commissions-inner">
         <a class="home-commissions-media" href="/private-commissions" aria-label="View Private Commissions">
-          <img src="/images/private-commissions-hero.webp?v=2" alt="Large-format equestrian commission framed and placed" />
+          <img srcset="/images/opt/private-commissions-hero-640.webp 640w, /images/opt/private-commissions-hero-960.webp 960w, /images/opt/private-commissions-hero-full.webp 1145w" sizes="(max-width: 900px) 92vw, 640px" src="/images/private-commissions-hero.webp?v=2" alt="Large-format equestrian commission framed and placed" fetchpriority="high" />
         </a>
         <div class="home-commissions-copy">
           <p class="home-commissions-eyebrow">Private Commissions</p>
@@ -352,7 +354,7 @@
           <figure class="as-featured-cover-wrap">
             <img
               class="as-featured-cover"
-              src="/images/vogue-cover-sep-2026.webp"
+              srcset="/images/opt/vogue-cover-sep-2026-600.webp 600w, /images/vogue-cover-sep-2026.webp 1280w" sizes="(max-width: 768px) 45vw, 260px" src="/images/vogue-cover-sep-2026.webp"
               alt="British Vogue, September 2026 cover featuring Nicole Kidman"
               loading="lazy"
             />
@@ -361,7 +363,7 @@
           <figure class="as-featured-cover-wrap">
             <img
               class="as-featured-cover"
-              src="/images/vogue-cover-oct-2026.webp"
+              srcset="/images/opt/vogue-cover-oct-2026-600.webp 600w, /images/vogue-cover-oct-2026.webp 736w" sizes="(max-width: 768px) 45vw, 260px" src="/images/vogue-cover-oct-2026.webp"
               alt="British Vogue, October 2026 cover featuring Wunmi Mosaku"
               loading="lazy"
             />
@@ -486,7 +488,7 @@
           <!-- Collection card 1: Custom Horse Portrait -->
           <a href="/custom" class="collection-feature-card reveal">
             <div class="cf-image">
-              <img src="images/custom-case-prompt.jpg" alt="Custom Horse Portrait — bespoke equestrian phone case by Velvet &amp; Valor" loading="lazy" />
+              <img srcset="/images/opt/custom-case-prompt-600.webp 600w, /images/opt/custom-case-prompt-900.webp 900w, /images/custom-case-prompt.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/custom-case-prompt.jpg" alt="Custom Horse Portrait — bespoke equestrian phone case by Velvet &amp; Valor" loading="lazy" />
               <span class="cf-badge cf-badge-bespoke">Bespoke</span>
             </div>
             <div class="cf-info">
@@ -500,7 +502,7 @@
           <!-- Collection card 2: Noble Steed -->
           <a href="/collections/iphone-cases#noble-steed-collection" class="collection-feature-card reveal reveal-delay-1">
             <div class="cf-image">
-              <img src="images/burgundy product image.jpg" alt="Noble Steed Collection by Velvet &amp; Valor" loading="lazy" />
+              <img srcset="/images/opt/burgundy-product-image-600.webp 600w, /images/opt/burgundy-product-image-900.webp 900w, /images/burgundy product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/burgundy product image.jpg" alt="Noble Steed Collection by Velvet &amp; Valor" loading="lazy" />
               <span class="cf-badge">Signature</span>
             </div>
             <div class="cf-info">
@@ -514,7 +516,7 @@
           <!-- Collection card 3: The Rider's Motto -->
           <a href="/collections/iphone-cases#riders-motto-heading" class="collection-feature-card reveal reveal-delay-2">
             <div class="cf-image">
-              <img src="images/riders-motto-inside-leg-baby-blue.jpg" alt="The Rider's Motto Collection by Velvet &amp; Valor" loading="lazy" />
+              <img srcset="/images/opt/riders-motto-inside-leg-baby-blue-600.webp 600w, /images/opt/riders-motto-inside-leg-baby-blue-900.webp 900w, /images/riders-motto-inside-leg-baby-blue.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/riders-motto-inside-leg-baby-blue.jpg" alt="The Rider's Motto Collection by Velvet &amp; Valor" loading="lazy" />
               <span class="cf-badge cf-badge-new">New</span>
             </div>
             <div class="cf-info">
@@ -589,24 +591,24 @@
           <figure class="motion-video-card reveal">
             <video
               class="motion-video"
-              src="/videos/product-showcase-1.mov"
+              data-src="/videos/product-showcase-1.mp4"
               autoplay
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="none"
               aria-label="Velvet &amp; Valor case in motion"
             ></video>
           </figure>
           <figure class="motion-video-card reveal reveal-delay-2">
             <video
               class="motion-video"
-              src="/videos/product-showcase-2.mp4"
+              data-src="/videos/product-showcase-2-720.mp4"
               autoplay
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="none"
               aria-label="Velvet &amp; Valor case detail"
             ></video>
           </figure>
@@ -631,7 +633,7 @@
           <figure class="story-teaser-figure">
             <div class="story-teaser-photo">
               <img
-                src="images/kate-luthra.jpg"
+                srcset="/images/opt/kate-luthra-600.webp 600w, /images/kate-luthra.jpg 800w" sizes="(max-width: 768px) 75vw, 340px" src="images/kate-luthra.jpg"
                 alt="Kate Luthra, Creative Director &amp; Founder of Velvet &amp; Valor"
                 loading="lazy"
               />
@@ -813,12 +815,12 @@
             New designs, rider stories &amp; behind-the-scenes from the atelier &mdash; first, on Instagram.
           </p>
           <div class="ig-grid" aria-label="Velvet &amp; Valor on Instagram">
-            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/cavalry-lifestyle.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
-            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/cavalry-detail.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
-            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/riders-motto-inside-leg-burgundy.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
-            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/teal product image.webp" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
-            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/riders-motto-inside-leg-emerald-green.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
-            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img src="images/custom-case-prompt.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
+            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img srcset="/images/opt/cavalry-lifestyle-600.webp 600w, /images/cavalry-lifestyle.jpg 3024w" sizes="(max-width: 768px) 50vw, 200px" src="images/cavalry-lifestyle.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
+            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img srcset="/images/opt/cavalry-detail-600.webp 600w, /images/cavalry-detail.jpg 3024w" sizes="(max-width: 768px) 50vw, 200px" src="images/cavalry-detail.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
+            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img srcset="/images/opt/riders-motto-inside-leg-burgundy-600.webp 600w, /images/opt/riders-motto-inside-leg-burgundy-900.webp 900w, /images/riders-motto-inside-leg-burgundy.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/riders-motto-inside-leg-burgundy.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
+            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img srcset="/images/opt/teal-product-image-600.webp 600w, /images/opt/teal-product-image-900.webp 900w, /images/teal product image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/teal product image.webp" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
+            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img srcset="/images/opt/riders-motto-inside-leg-emerald-green-600.webp 600w, /images/opt/riders-motto-inside-leg-emerald-green-900.webp 900w, /images/riders-motto-inside-leg-emerald-green.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/riders-motto-inside-leg-emerald-green.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
+            <a class="ig-tile" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="View on Instagram"><img srcset="/images/opt/custom-case-prompt-600.webp 600w, /images/opt/custom-case-prompt-900.webp 900w, /images/custom-case-prompt.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="images/custom-case-prompt.jpg" alt="" loading="lazy" /><span class="ig-tile-overlay" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg></span></a>
           </div>
           <a class="ig-cta-button" href="https://www.instagram.com/velvetvalorstore" target="_blank" rel="noopener" aria-label="Follow Velvet &amp; Valor on Instagram">
             <svg class="ig-cta-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9" fill="currentColor"/></svg>

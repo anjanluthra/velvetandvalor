@@ -3,7 +3,13 @@
    Obsidian & 24K Gold | London Atelier
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+/* Fonts: Inter + Playfair Display, self-hosted (same Google Fonts files) so pages don't wait on fonts.googleapis.com. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-latin.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-italic-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400 900; font-display: swap; src: url('/fonts/playfair-italic-latin.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
 /* ── CSS Custom Properties ─────────────────────────────────── */
 :root {
@@ -2115,3 +2121,43 @@ body.cart-open { overflow: hidden; }
   font-size: 1.05em;
   margin-left: 2px;
 }
+
+/* ── Simple header dropdowns (iPhone Cases, Art Commissions) ───── */
+.mega-menu-simple { width: 300px; padding: 18px 22px 20px; border-radius: 12px; }
+.mega-simple { display: flex; flex-direction: column; }
+.mega-simple-link {
+  display: block;
+  padding: 10px 0;
+  font-family: var(--font-authority);
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  color: var(--cream);
+  border-bottom: 1px solid var(--gold-whisper);
+  transition: color 0.2s, padding-left 0.2s;
+}
+.mega-simple-link em { font-family: var(--font-serif); font-style: italic; color: var(--gold-pale); }
+.mega-simple-link:hover { color: var(--gold-pale); padding-left: 4px; }
+.mega-simple-head {
+  margin: 16px 0 2px;
+  font-family: var(--font-authority);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream-muted);
+}
+.mega-simple-all { margin-top: 12px; font-family: var(--font-authority); font-size: 0.74rem; letter-spacing: 0.04em; color: var(--gold-pale); }
+.mega-simple-all:hover { color: var(--cream); }
+
+/* Mobile menu: sub-links sit under their section */
+.nav-mobile-sublink {
+  margin-top: -10px;
+  padding: 6px 0 6px 16px;
+  border-left: 1px solid var(--gold-subtle);
+  font-family: var(--font-authority);
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  color: var(--cream-muted);
+  transition: color 0.3s;
+}
+.nav-mobile-sublink:hover { color: var(--gold); }

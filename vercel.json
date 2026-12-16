@@ -17,6 +17,10 @@
     { "source": "/products/cowgirl", "destination": "/cowgirl" },
     { "source": "/products/:slug", "destination": "/product" }
   ],
+  "headers": [
+    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/images/opt/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
+  ],
   "crons": [
     { "path": "/api/cron/recover", "schedule": "0 10 * * *" },
     { "path": "/api/cron/newsletter", "schedule": "0 9 * * *" }

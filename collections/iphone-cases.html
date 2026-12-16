@@ -21,9 +21,9 @@
   <meta name="twitter:title" content="Horse &amp; Equestrian iPhone Cases — Velvet & Valor" />
   <meta name="twitter:description" content="Shop luxury horse &amp; equestrian iPhone cases from $40. Artist-designed horse phone cases for iPhone 17, 16, 15, 14, 13 &amp; 12 in a premium glossy finish. Worldwide shipping." />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-07-13" />
   <link rel="stylesheet" href="/css/collections.css" />
   <link rel="stylesheet" href="/css/search-collection.css" />
@@ -453,7 +453,7 @@
 }
   </script>
 
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
 </head>
 <body>
@@ -475,9 +475,8 @@
     <div class="nav-inner">
       <a href="/" class="nav-logo" aria-label="Velvet and Valor home">VELVET <span class="amp">&amp;</span> VALOR</a>
       <ul class="nav-links" role="list">
-        <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
+        <li><a href="/collections/iphone-cases" class="nav-link" aria-current="page">iPhone Cases</a></li>
+        <li><a href="/private-commissions" class="nav-link">Art Commissions</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
       <button class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">
@@ -489,8 +488,12 @@
     </div>
     <div class="nav-mobile-menu" aria-hidden="true">
       <a href="/collections/iphone-cases" class="nav-mobile-link">iPhone Cases</a>
-      <a href="/custom" class="nav-mobile-link">Custom Portrait</a>
-      <a href="/art-of-partnership" class="nav-mobile-link">Art Prints</a>
+      <a href="/collections/noble-steed" class="nav-mobile-sublink">Noble Steed Collection</a>
+      <a href="/custom" class="nav-mobile-sublink">Custom iPhone Artwork</a>
+      <a href="/private-commissions" class="nav-mobile-link">Art Commissions</a>
+      <a href="/private-commissions" class="nav-mobile-sublink">Your Horse, Your Art: Abstract Commissions</a>
+      <a href="/art-of-partnership?piece=grand-prix#aop-order" class="nav-mobile-sublink">The Grand Prix</a>
+      <a href="/art-of-partnership?piece=centre-line#aop-order" class="nav-mobile-sublink">The Centre Line</a>
       <a href="/our-story" class="nav-mobile-link">Our Story</a>
     </div>
   </nav>
@@ -613,7 +616,7 @@
                 <span class="sr-badge best">Bestseller</span>
                 <a class="sr-prod-link" href="/products/noble-steed-nude" aria-label="Noble Steed Nude">
                   <div class="sr-imgs">
-                    <img src="/images/nude%20product%20image%20v2.jpg" class="on" alt="Noble Steed Nude horse iPhone case" loading="lazy" /><img src="/images/nude%20product%20image.jpg" class="" alt="Noble Steed Nude horse iPhone case — view 2" loading="lazy" />
+                    <img srcset="/images/opt/nude-product-image-v2-600.webp 600w, /images/nude%20product%20image%20v2.jpg 612w" sizes="(max-width: 768px) 50vw, 340px" src="/images/nude%20product%20image%20v2.jpg" class="on" alt="Noble Steed Nude horse iPhone case" loading="lazy" /><img srcset="/images/opt/nude-product-image-600.webp 600w, /images/opt/nude-product-image-900.webp 900w, /images/nude%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/nude%20product%20image.jpg" class="" alt="Noble Steed Nude horse iPhone case — view 2" loading="lazy" />
                   </div>
                 </a>
                 <button class="sr-img-nav sr-img-prev" type="button" aria-label="Previous image">&lsaquo;</button>
@@ -634,7 +637,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-pink" aria-label="Noble Steed Pink">
                   <div class="sr-imgs">
-                    <img src="/images/pink%20product%20image.jpg" class="on" alt="Noble Steed Pink horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/pink-product-image-600.webp 600w, /images/opt/pink-product-image-900.webp 900w, /images/pink%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/pink%20product%20image.jpg" class="on" alt="Noble Steed Pink horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -652,7 +655,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-plum" aria-label="Noble Steed Plum">
                   <div class="sr-imgs">
-                    <img src="/images/plum%20product%20image.webp" class="on" alt="Noble Steed Plum horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/plum-product-image-600.webp 600w, /images/opt/plum-product-image-900.webp 900w, /images/plum%20product%20image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/plum%20product%20image.webp" class="on" alt="Noble Steed Plum horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -670,7 +673,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-teal" aria-label="Noble Steed Teal">
                   <div class="sr-imgs">
-                    <img src="/images/teal%20product%20image.webp" class="on" alt="Noble Steed Teal horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/teal-product-image-600.webp 600w, /images/opt/teal-product-image-900.webp 900w, /images/teal%20product%20image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/teal%20product%20image.webp" class="on" alt="Noble Steed Teal horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -688,7 +691,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-blue" aria-label="Noble Steed Blue">
                   <div class="sr-imgs">
-                    <img src="/images/blue%20product%20image.jpg" class="on" alt="Noble Steed Blue horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/blue-product-image-600.webp 600w, /images/opt/blue-product-image-900.webp 900w, /images/blue%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/blue%20product%20image.jpg" class="on" alt="Noble Steed Blue horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -706,7 +709,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-navy-blue" aria-label="Noble Steed Navy Blue">
                   <div class="sr-imgs">
-                    <img src="/images/navy-blue%20product%20image.png" class="on" alt="Noble Steed Navy Blue horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/navy-blue-product-image-600.webp 600w, /images/opt/navy-blue-product-image-900.webp 900w, /images/navy-blue%20product%20image.png 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/navy-blue%20product%20image.png" class="on" alt="Noble Steed Navy Blue horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -724,7 +727,7 @@
                 <span class="sr-badge best">Bestseller</span>
                 <a class="sr-prod-link" href="/products/noble-steed-burgundy" aria-label="Noble Steed Burgundy">
                   <div class="sr-imgs">
-                    <img src="/images/burgundy%20product%20image.jpg" class="on" alt="Noble Steed Burgundy horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/burgundy-product-image-600.webp 600w, /images/opt/burgundy-product-image-900.webp 900w, /images/burgundy%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/burgundy%20product%20image.jpg" class="on" alt="Noble Steed Burgundy horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -742,7 +745,7 @@
 
                 <a class="sr-prod-link" href="/products/noble-steed-navy-burgundy" aria-label="Noble Steed Navy &amp; Burgundy">
                   <div class="sr-imgs">
-                    <img src="/images/navy-burgundy%20product%20image.jpg" class="on" alt="Noble Steed Navy &amp; Burgundy horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/navy-burgundy-product-image-600.webp 600w, /images/opt/navy-burgundy-product-image-900.webp 900w, /images/navy-burgundy%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/navy-burgundy%20product%20image.jpg" class="on" alt="Noble Steed Navy &amp; Burgundy horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -760,7 +763,7 @@
                 <span class="sr-badge new">New</span>
                 <a class="sr-prod-link" href="/products/noble-steed-azure-teal" aria-label="Noble Steed Azure Teal">
                   <div class="sr-imgs">
-                    <img src="/images/azure-teal product image.jpg" class="on" alt="Noble Steed Azure Teal horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/azure-teal-product-image-600.webp 600w, /images/opt/azure-teal-product-image-900.webp 900w, /images/azure-teal product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/azure-teal product image.jpg" class="on" alt="Noble Steed Azure Teal horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -778,7 +781,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-racing-green" aria-label="Noble Steed Racing Green">
                   <div class="sr-imgs">
-                    <img src="/images/racing-green%20product%20image.png" class="on" alt="Noble Steed Racing Green horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/racing-green-product-image-600.webp 600w, /images/opt/racing-green-product-image-900.webp 900w, /images/racing-green%20product%20image.png 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/racing-green%20product%20image.png" class="on" alt="Noble Steed Racing Green horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -796,7 +799,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-charcoal-grey" aria-label="Noble Steed Charcoal Grey">
                   <div class="sr-imgs">
-                    <img src="/images/charcoal-grey%20product%20image.png" class="on" alt="Noble Steed Charcoal Grey horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/charcoal-grey-product-image-600.webp 600w, /images/opt/charcoal-grey-product-image-900.webp 900w, /images/charcoal-grey%20product%20image.png 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/charcoal-grey%20product%20image.png" class="on" alt="Noble Steed Charcoal Grey horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -814,7 +817,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-pink" aria-label="The Rider's Motto Navy &amp; Baby Pink">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-pink.jpg" class="on" alt="The Rider's Motto Navy &amp; Baby Pink horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-pink-600.webp 600w, /images/opt/riders-motto-inside-leg-pink-900.webp 900w, /images/riders-motto-inside-leg-pink.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-pink.jpg" class="on" alt="The Rider's Motto Navy &amp; Baby Pink horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -832,7 +835,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-baby-blue" aria-label="The Rider's Motto Navy &amp; Baby Blue">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-baby-blue.jpg" class="on" alt="The Rider's Motto Navy &amp; Baby Blue horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-baby-blue-600.webp 600w, /images/opt/riders-motto-inside-leg-baby-blue-900.webp 900w, /images/riders-motto-inside-leg-baby-blue.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-baby-blue.jpg" class="on" alt="The Rider's Motto Navy &amp; Baby Blue horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -850,7 +853,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-teal" aria-label="The Rider's Motto Navy &amp; Teal">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-teal.jpg" class="on" alt="The Rider's Motto Navy &amp; Teal horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-teal-600.webp 600w, /images/opt/riders-motto-inside-leg-teal-900.webp 900w, /images/riders-motto-inside-leg-teal.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-teal.jpg" class="on" alt="The Rider's Motto Navy &amp; Teal horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -868,7 +871,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-orange" aria-label="The Rider's Motto Navy &amp; Orange">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-orange.jpg" class="on" alt="The Rider's Motto Navy &amp; Orange horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-orange-600.webp 600w, /images/opt/riders-motto-inside-leg-orange-900.webp 900w, /images/riders-motto-inside-leg-orange.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-orange.jpg" class="on" alt="The Rider's Motto Navy &amp; Orange horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -886,7 +889,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-purple-green" aria-label="The Rider's Motto Purple &amp; Green">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-wimbledon.jpg" class="on" alt="The Rider's Motto Purple &amp; Green horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-wimbledon-600.webp 600w, /images/opt/riders-motto-inside-leg-wimbledon-900.webp 900w, /images/riders-motto-inside-leg-wimbledon.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-wimbledon.jpg" class="on" alt="The Rider's Motto Purple &amp; Green horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -904,7 +907,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-burgundy" aria-label="The Rider's Motto Navy &amp; Burgundy">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-burgundy.jpg" class="on" alt="The Rider's Motto Navy &amp; Burgundy horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-burgundy-600.webp 600w, /images/opt/riders-motto-inside-leg-burgundy-900.webp 900w, /images/riders-motto-inside-leg-burgundy.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-burgundy.jpg" class="on" alt="The Rider's Motto Navy &amp; Burgundy horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -922,7 +925,7 @@
                 <span class="sr-badge new">New edition</span>
                 <a class="sr-prod-link" href="/products/riders-motto-emerald-green" aria-label="The Rider's Motto Navy &amp; Emerald Green">
                   <div class="sr-imgs">
-                    <img src="/images/riders-motto-inside-leg-emerald-green.jpg" class="on" alt="The Rider's Motto Navy &amp; Emerald Green horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/riders-motto-inside-leg-emerald-green-600.webp 600w, /images/opt/riders-motto-inside-leg-emerald-green-900.webp 900w, /images/riders-motto-inside-leg-emerald-green.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/riders-motto-inside-leg-emerald-green.jpg" class="on" alt="The Rider's Motto Navy &amp; Emerald Green horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -940,7 +943,7 @@
                 <span class="sr-badge new">New collection</span>
                 <a class="sr-prod-link" href="/products/cowgirl-auburn" aria-label="The Cowgirl Collection — Auburn">
                   <div class="sr-imgs">
-                    <img src="/images/cowgirl-auburn product image.jpg" class="on" alt="The Cowgirl Collection — Auburn iPhone case with cowgirl and white mare" loading="lazy" />
+                    <img srcset="/images/opt/cowgirl-auburn-product-image-600.webp 600w, /images/opt/cowgirl-auburn-product-image-900.webp 900w, /images/cowgirl-auburn product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/cowgirl-auburn product image.jpg" class="on" alt="The Cowgirl Collection — Auburn iPhone case with cowgirl and white mare" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -960,7 +963,7 @@
             <a class="btn-primary" href="/custom">Create your custom case <span aria-hidden="true">&rarr;</span></a>
           </div>
           <div class="sr-custom-visual" aria-hidden="true">
-            <img src="/images/plum%20product%20image.webp" alt="" loading="lazy" />
+            <img srcset="/images/opt/plum-product-image-600.webp 600w, /images/opt/plum-product-image-900.webp 900w, /images/plum%20product%20image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/plum%20product%20image.webp" alt="" loading="lazy" />
           </div>
         </section>
 
@@ -989,7 +992,7 @@
                 <span class="sr-badge best">Bestseller</span>
                 <a class="sr-prod-link" href="/products/noble-steed-nude" aria-label="Noble Steed Nude">
                   <div class="sr-imgs">
-                    <img src="/images/nude%20product%20image%20v2.jpg" class="on" alt="Noble Steed Nude horse iPhone case" loading="lazy" /><img src="/images/nude%20product%20image.jpg" class="" alt="Noble Steed Nude horse iPhone case — view 2" loading="lazy" />
+                    <img srcset="/images/opt/nude-product-image-v2-600.webp 600w, /images/nude%20product%20image%20v2.jpg 612w" sizes="(max-width: 768px) 50vw, 340px" src="/images/nude%20product%20image%20v2.jpg" class="on" alt="Noble Steed Nude horse iPhone case" loading="lazy" /><img srcset="/images/opt/nude-product-image-600.webp 600w, /images/opt/nude-product-image-900.webp 900w, /images/nude%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/nude%20product%20image.jpg" class="" alt="Noble Steed Nude horse iPhone case — view 2" loading="lazy" />
                   </div>
                 </a>
                 <button class="sr-img-nav sr-img-prev" type="button" aria-label="Previous image">&lsaquo;</button>
@@ -1010,7 +1013,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-pink" aria-label="Noble Steed Pink">
                   <div class="sr-imgs">
-                    <img src="/images/pink%20product%20image.jpg" class="on" alt="Noble Steed Pink horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/pink-product-image-600.webp 600w, /images/opt/pink-product-image-900.webp 900w, /images/pink%20product%20image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/pink%20product%20image.jpg" class="on" alt="Noble Steed Pink horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -1028,7 +1031,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-plum" aria-label="Noble Steed Plum">
                   <div class="sr-imgs">
-                    <img src="/images/plum%20product%20image.webp" class="on" alt="Noble Steed Plum horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/plum-product-image-600.webp 600w, /images/opt/plum-product-image-900.webp 900w, /images/plum%20product%20image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/plum%20product%20image.webp" class="on" alt="Noble Steed Plum horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>
@@ -1046,7 +1049,7 @@
                 
                 <a class="sr-prod-link" href="/products/noble-steed-teal" aria-label="Noble Steed Teal">
                   <div class="sr-imgs">
-                    <img src="/images/teal%20product%20image.webp" class="on" alt="Noble Steed Teal horse iPhone case" loading="lazy" />
+                    <img srcset="/images/opt/teal-product-image-600.webp 600w, /images/opt/teal-product-image-900.webp 900w, /images/teal%20product%20image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/teal%20product%20image.webp" class="on" alt="Noble Steed Teal horse iPhone case" loading="lazy" />
                   </div>
                 </a>
               </div>

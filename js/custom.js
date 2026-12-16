@@ -297,8 +297,9 @@
     const openPreview = () => {
       const img = card.querySelector('.colour-swatch-img img');
       if (!img) return;
+      // img.src is the full-size original; currentSrc may be a small thumbnail copy.
       openLightbox(
-        img.currentSrc || img.src,
+        img.src,
         img.alt,
         card.dataset.colour || '',
         () => selectColour(card)
@@ -416,7 +417,7 @@
       e.stopPropagation();
       if (!quotePreviewImg) return;
       openLightbox(
-        quotePreviewImg.currentSrc || quotePreviewImg.src,
+        quotePreviewImg.src,
         quotePreviewImg.alt || 'Handwritten quote on a custom Velvet & Valor case',
         'Handwritten Quote'
       );

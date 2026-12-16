@@ -137,13 +137,13 @@
 }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/blog.css" />
   <!-- Cookie consent + conditional analytics -->
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js" defer></script>
   <script src="/js/blog.js" defer></script>
 </head>
@@ -169,8 +169,7 @@
       </a>
       <ul class="nav-links" role="list">
         <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
+        <li><a href="/private-commissions" class="nav-link">Art Commissions</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
       <div class="nav-actions">

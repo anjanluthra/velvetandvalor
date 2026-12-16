@@ -31,12 +31,12 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-10-15g" />
   <link rel="stylesheet" href="/css/art-of-partnership.css?v=v2026-12-16a" />
 
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
 </head>
 <body class="aop">
@@ -61,8 +61,7 @@
       </a>
       <ul class="nav-links" role="list">
         <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link" aria-current="page">Art Prints</a></li>
+        <li><a href="/private-commissions" class="nav-link" aria-current="page">Art Commissions</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
       <button class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">
@@ -76,8 +75,12 @@
     </div>
     <div class="nav-mobile-menu" aria-hidden="true">
       <a href="/collections/iphone-cases" class="nav-mobile-link">iPhone Cases</a>
-      <a href="/custom" class="nav-mobile-link">Custom Portrait</a>
-      <a href="/art-of-partnership" class="nav-mobile-link">Art Prints</a>
+      <a href="/collections/noble-steed" class="nav-mobile-sublink">Noble Steed Collection</a>
+      <a href="/custom" class="nav-mobile-sublink">Custom iPhone Artwork</a>
+      <a href="/private-commissions" class="nav-mobile-link">Art Commissions</a>
+      <a href="/private-commissions" class="nav-mobile-sublink">Your Horse, Your Art: Abstract Commissions</a>
+      <a href="/art-of-partnership?piece=grand-prix#aop-order" class="nav-mobile-sublink">The Grand Prix</a>
+      <a href="/art-of-partnership?piece=centre-line#aop-order" class="nav-mobile-sublink">The Centre Line</a>
       <a href="/our-story" class="nav-mobile-link">Our Story</a>
     </div>
   </nav>
@@ -434,6 +437,6 @@
   <script src="/js/main.js"></script>
   <script src="/js/currency.js" defer></script>
   <script src="/js/cart.js" defer></script>
-  <script src="/js/art-of-partnership.js?v=v2026-12-15l" defer></script>
+  <script src="/js/art-of-partnership.js?v=v2026-12-16a" defer></script>
 </body>
 </html>

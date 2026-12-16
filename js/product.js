@@ -67,6 +67,17 @@ function updateURL() {
 
 
 /* ── Apply Design (set images, active swatch) ────────────────── */
+/* Product photos: serve the same-size WebP copy from images/opt/ (made by
+   scripts/make-image-variants.js), falling back to the original if a copy is missing. */
+function vvFullImage(img, src) {
+  if (!img || !src) return;
+  const m = /^\/images\/([^/?#]+)\.(?:png|jpe?g|webp)$/i.exec(src);
+  if (!m) { img.src = src; return; }
+  const slug = decodeURIComponent(m[1]).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  img.onerror = function () { img.onerror = null; img.src = src; };
+  img.src = '/images/opt/' + slug + '-full.webp';
+}
+
 (function initDesign() {
   const swatches = document.querySelectorAll('.color-swatch[data-color]');
   const nameEl = document.getElementById('designName');
@@ -77,11 +88,11 @@ function updateURL() {
     if (!cfg) return;
 
     if (nameEl) nameEl.textContent = cfg.name;
-    if (mainImg) mainImg.src = cfg.image;
+    if (mainImg) vvFullImage(mainImg, cfg.image);
 
     // Update detail section image
     const detailImg = document.getElementById('detailSectionImg');
-    if (detailImg) detailImg.src = cfg.image;
+    if (detailImg) vvFullImage(detailImg, cfg.image);
 
     // Update gallery thumbs — highlight the active colour
     const allThumbs = document.querySelectorAll('.gallery-thumb');
@@ -92,7 +103,7 @@ function updateURL() {
         .replace(/\s+/g, '-');
       thumb.classList.toggle('active', label === currentDesign);
       if (label === currentDesign) {
-        mainImg.src = thumb.dataset.img;
+        vvFullImage(mainImg, thumb.dataset.img);
       }
     });
 
@@ -199,7 +210,7 @@ function updateURL() {
       thumbs.forEach(t => t.classList.remove('active'));
       thumb.classList.add('active');
       const src = thumb.dataset.img;
-      if (src) mainImg.src = src;
+      if (src) vvFullImage(mainImg, src);
     });
   });
 })();

@@ -13,6 +13,7 @@ const steps = [
   ['hub', 'npm run build:hub'],
   ['gifts', 'npm run build:gifts'],
   ['blog', 'npm run build:blog'],
+  ['site-chrome', 'node scripts/site-chrome.js'],
 ];
 
 for (const [label, cmd] of steps) {

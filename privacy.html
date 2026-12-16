@@ -28,12 +28,12 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/pages.css" />
   <!-- Cookie consent + conditional analytics -->
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
 </head>
 <body>
@@ -60,8 +60,7 @@
       <a href="/" class="nav-logo">VELVET <span class="amp">&amp;</span> VALOR</a>
       <ul class="nav-links" role="list">
         <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
+        <li><a href="/private-commissions" class="nav-link">Art Commissions</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
       <div class="nav-actions">

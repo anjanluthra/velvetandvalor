@@ -23,9 +23,9 @@
   <meta name="twitter:description" content="A bespoke custom horse phone case featuring your horse’s portrait. The ultimate personalized horse gift." />
   <meta name="twitter:image" content="https://www.velvet-valor.com/images/nude product image.jpg" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-07-13" />
   <link rel="stylesheet" href="/css/custom.css" />
 
@@ -61,7 +61,7 @@
   }
   </script>
   <!-- Cookie consent + conditional analytics -->
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
 </head>
 <body>
@@ -85,9 +85,8 @@
         VELVET <span class="amp">&amp;</span> VALOR
       </a>
       <ul class="nav-links" role="list">
-        <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link" aria-current="page">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
+        <li><a href="/collections/iphone-cases" class="nav-link" aria-current="page">iPhone Cases</a></li>
+        <li><a href="/private-commissions" class="nav-link">Art Commissions</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
       <button class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">
@@ -101,8 +100,12 @@
     </div>
     <div class="nav-mobile-menu" aria-hidden="true">
       <a href="/collections/iphone-cases" class="nav-mobile-link">iPhone Cases</a>
-      <a href="/custom" class="nav-mobile-link">Custom Portrait</a>
-      <a href="/art-of-partnership" class="nav-mobile-link">Art Prints</a>
+      <a href="/collections/noble-steed" class="nav-mobile-sublink">Noble Steed Collection</a>
+      <a href="/custom" class="nav-mobile-sublink">Custom iPhone Artwork</a>
+      <a href="/private-commissions" class="nav-mobile-link">Art Commissions</a>
+      <a href="/private-commissions" class="nav-mobile-sublink">Your Horse, Your Art: Abstract Commissions</a>
+      <a href="/art-of-partnership?piece=grand-prix#aop-order" class="nav-mobile-sublink">The Grand Prix</a>
+      <a href="/art-of-partnership?piece=centre-line#aop-order" class="nav-mobile-sublink">The Centre Line</a>
       <a href="/our-story" class="nav-mobile-link">Our Story</a>
     </div>
   </nav>
@@ -124,7 +127,7 @@
       <div class="container custom-hero-grid">
         <figure class="custom-hero-image">
           <img
-            src="/images/custom-case-prompt.jpg"
+            srcset="/images/opt/custom-case-prompt-600.webp 600w, /images/opt/custom-case-prompt-900.webp 900w, /images/custom-case-prompt.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/custom-case-prompt.jpg"
             alt="Example custom horse portrait phone case with personalised K · H monogram by Velvet &amp; Valor"
             loading="eager"
           />
@@ -162,15 +165,15 @@
         <div class="custom-preview-videos">
           <figure class="custom-preview-video reveal">
             <video
-              src="/videos/product-showcase-1.mov"
-              autoplay muted loop playsinline preload="metadata"
+              data-src="/videos/product-showcase-1.mp4"
+              autoplay muted loop playsinline preload="none"
               aria-label="Velvet &amp; Valor case in motion"
             ></video>
           </figure>
           <figure class="custom-preview-video reveal reveal-delay-2">
             <video
-              src="/videos/product-showcase-2.mp4"
-              autoplay muted loop playsinline preload="metadata"
+              data-src="/videos/product-showcase-2-720.mp4"
+              autoplay muted loop playsinline preload="none"
               aria-label="Velvet &amp; Valor case detail"
             ></video>
           </figure>
@@ -311,56 +314,56 @@
               <div class="colour-swatch-grid" role="radiogroup" aria-label="Choose case colour">
                 <button type="button" class="colour-swatch-card" data-colour="Nude">
                   <div class="colour-swatch-img">
-                    <img src="/images/nude product image.jpg" alt="Nude case — example custom portrait" loading="lazy" />
+                    <img srcset="/images/opt/nude-product-image-600.webp 600w, /images/opt/nude-product-image-900.webp 900w, /images/nude product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/nude product image.jpg" alt="Nude case — example custom portrait" loading="lazy" />
                     <span class="colour-swatch-example-tag">Example Custom Portrait</span>
                   </div>
                   <span class="colour-swatch-label">Nude</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Pink">
                   <div class="colour-swatch-img">
-                    <img src="/images/quote-example.jpg" alt="Pink case with handwritten quote" loading="lazy" />
+                    <img srcset="/images/opt/quote-example-600.webp 600w, /images/opt/quote-example-900.webp 900w, /images/quote-example.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/quote-example.jpg" alt="Pink case with handwritten quote" loading="lazy" />
                     <span class="colour-swatch-example-tag">Example Custom &amp; Quote</span>
                   </div>
                   <span class="colour-swatch-label">Pink</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Burgundy">
-                  <div class="colour-swatch-img"><img src="/images/burgundy product image.jpg" alt="Burgundy case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/burgundy-product-image-600.webp 600w, /images/opt/burgundy-product-image-900.webp 900w, /images/burgundy product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/burgundy product image.jpg" alt="Burgundy case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Burgundy</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Plum">
-                  <div class="colour-swatch-img"><img src="/images/plum product image.webp" alt="Plum case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/plum-product-image-600.webp 600w, /images/opt/plum-product-image-900.webp 900w, /images/plum product image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/plum product image.webp" alt="Plum case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Plum</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Navy Blue">
-                  <div class="colour-swatch-img"><img src="/images/navy-blue product image.png" alt="Navy Blue case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/navy-blue-product-image-600.webp 600w, /images/opt/navy-blue-product-image-900.webp 900w, /images/navy-blue product image.png 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/navy-blue product image.png" alt="Navy Blue case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Navy Blue</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Navy & Burgundy">
-                  <div class="colour-swatch-img"><img src="/images/navy-burgundy product image.jpg" alt="Navy and Burgundy two-tone case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/navy-burgundy-product-image-600.webp 600w, /images/opt/navy-burgundy-product-image-900.webp 900w, /images/navy-burgundy product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/navy-burgundy product image.jpg" alt="Navy and Burgundy two-tone case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Navy &amp; Burgundy</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Scottish Navy">
-                  <div class="colour-swatch-img"><img src="/images/scottish-navy product image.webp" alt="Scottish Navy tartan case with horse portrait and dog" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/scottish-navy-product-image-600.webp 600w, /images/scottish-navy product image.webp 806w" sizes="(max-width: 768px) 50vw, 340px" src="/images/scottish-navy product image.webp" alt="Scottish Navy tartan case with horse portrait and dog" loading="lazy" /></div>
                   <span class="colour-swatch-label">Scottish Navy</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Azure Teal">
-                  <div class="colour-swatch-img"><img src="/images/azure-teal product image.jpg" alt="Azure Teal case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/azure-teal-product-image-600.webp 600w, /images/opt/azure-teal-product-image-900.webp 900w, /images/azure-teal product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/azure-teal product image.jpg" alt="Azure Teal case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Azure Teal</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Blue">
-                  <div class="colour-swatch-img"><img src="/images/blue product image.jpg" alt="Blue case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/blue-product-image-600.webp 600w, /images/opt/blue-product-image-900.webp 900w, /images/blue product image.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/blue product image.jpg" alt="Blue case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Blue</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Teal">
-                  <div class="colour-swatch-img"><img src="/images/teal product image.webp" alt="Teal case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/teal-product-image-600.webp 600w, /images/opt/teal-product-image-900.webp 900w, /images/teal product image.webp 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/teal product image.webp" alt="Teal case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Teal</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Racing Green">
-                  <div class="colour-swatch-img"><img src="/images/racing-green product image.png" alt="Racing Green case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/racing-green-product-image-600.webp 600w, /images/opt/racing-green-product-image-900.webp 900w, /images/racing-green product image.png 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/racing-green product image.png" alt="Racing Green case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Racing Green</span>
                 </button>
                 <button type="button" class="colour-swatch-card" data-colour="Charcoal Grey">
-                  <div class="colour-swatch-img"><img src="/images/charcoal-grey product image.png" alt="Charcoal Grey case" loading="lazy" /></div>
+                  <div class="colour-swatch-img"><img srcset="/images/opt/charcoal-grey-product-image-600.webp 600w, /images/opt/charcoal-grey-product-image-900.webp 900w, /images/charcoal-grey product image.png 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/charcoal-grey product image.png" alt="Charcoal Grey case" loading="lazy" /></div>
                   <span class="colour-swatch-label">Charcoal Grey</span>
                 </button>
               </div>
@@ -444,7 +447,7 @@
                   <span class="initials-toggle-desc">A short personal phrase in elegant handwriting &mdash; e.g. <em>&ldquo;memories to last a lifetime.&rdquo;</em></span>
                 </span>
                 <span class="quote-preview" role="button" tabindex="0" aria-label="Tap to see the handwritten quote up close">
-                  <img src="/images/quote-example.jpg" alt="Burgundy phone case with handwritten quote 'Memories to last a lifetime'" loading="lazy" />
+                  <img srcset="/images/opt/quote-example-600.webp 600w, /images/opt/quote-example-900.webp 900w, /images/quote-example.jpg 1186w" sizes="(max-width: 768px) 50vw, 340px" src="/images/quote-example.jpg" alt="Burgundy phone case with handwritten quote 'Memories to last a lifetime'" loading="lazy" />
                 </span>
               </label>
               <div class="initials-input-wrap" id="quoteInputWrap" hidden>

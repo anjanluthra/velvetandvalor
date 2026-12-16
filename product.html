@@ -24,9 +24,9 @@
   <meta name="twitter:title" content="Noble Steed — Horse iPhone Case" />
   <meta name="twitter:description" content="Artist-designed horse &amp; equestrian iPhone case from $48. Worldwide shipping available." />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-07-13" />
   <link rel="stylesheet" href="/css/product.css" />
 
@@ -72,7 +72,7 @@
   }
   </script>
   <!-- Cookie consent + conditional analytics -->
-  <script src="/js/consent.js"></script>
+  <script src="/js/consent.js" defer></script>
   <script src="/js/in-app-browser.js?v=v2026-08-29c" defer></script>
 </head>
 <body>
@@ -96,9 +96,8 @@
         VELVET <span class="amp">&amp;</span> VALOR
       </a>
       <ul class="nav-links" role="list">
-        <li><a href="/collections/iphone-cases" class="nav-link">iPhone Cases</a></li>
-        <li><a href="/custom" class="nav-link">Custom Portrait</a></li>
-        <li><a href="/art-of-partnership" class="nav-link">Art Prints</a></li>
+        <li><a href="/collections/iphone-cases" class="nav-link" aria-current="page">iPhone Cases</a></li>
+        <li><a href="/private-commissions" class="nav-link">Art Commissions</a></li>
         <li><a href="/our-story" class="nav-link">Our Story</a></li>
       </ul>
       <button class="nav-mobile-toggle" aria-label="Open menu" aria-expanded="false">
@@ -112,8 +111,12 @@
     </div>
     <div class="nav-mobile-menu" aria-hidden="true">
       <a href="/collections/iphone-cases" class="nav-mobile-link">iPhone Cases</a>
-      <a href="/custom" class="nav-mobile-link">Custom Portrait</a>
-      <a href="/art-of-partnership" class="nav-mobile-link">Art Prints</a>
+      <a href="/collections/noble-steed" class="nav-mobile-sublink">Noble Steed Collection</a>
+      <a href="/custom" class="nav-mobile-sublink">Custom iPhone Artwork</a>
+      <a href="/private-commissions" class="nav-mobile-link">Art Commissions</a>
+      <a href="/private-commissions" class="nav-mobile-sublink">Your Horse, Your Art: Abstract Commissions</a>
+      <a href="/art-of-partnership?piece=grand-prix#aop-order" class="nav-mobile-sublink">The Grand Prix</a>
+      <a href="/art-of-partnership?piece=centre-line#aop-order" class="nav-mobile-sublink">The Centre Line</a>
       <a href="/our-story" class="nav-mobile-link">Our Story</a>
     </div>
   </nav>
@@ -126,41 +129,41 @@
         <div class="product-gallery" aria-label="Product images">
           <div class="gallery-thumbs" role="list">
             <button class="gallery-thumb active" aria-label="View: Nude" role="listitem" data-img="/images/nude product image v2.jpg">
-              <img src="/images/nude product image v2.jpg" alt="" class="thumb-img" />
+              <img src="/images/opt/nude-product-image-v2-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Pink" role="listitem" data-img="/images/pink product image.jpg">
-              <img src="/images/pink product image.jpg" alt="" class="thumb-img" />
+              <img src="/images/opt/pink-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Plum" role="listitem" data-img="/images/plum product image.webp">
-              <img src="/images/plum product image.webp" alt="" class="thumb-img" />
+              <img src="/images/opt/plum-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Teal" role="listitem" data-img="/images/teal product image.webp" data-design="teal">
-              <img src="/images/teal product image.webp" alt="" class="thumb-img" />
+              <img src="/images/opt/teal-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Racing Green" role="listitem" data-img="/images/racing-green product image.png" data-design="racing-green">
-              <img src="/images/racing-green product image.png" alt="" class="thumb-img" />
+              <img src="/images/opt/racing-green-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Charcoal Grey" role="listitem" data-img="/images/charcoal-grey product image.png" data-design="charcoal-grey">
-              <img src="/images/charcoal-grey product image.png" alt="" class="thumb-img" />
+              <img src="/images/opt/charcoal-grey-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Navy Blue" role="listitem" data-img="/images/navy-blue product image.png" data-design="navy-blue">
-              <img src="/images/navy-blue product image.png" alt="" class="thumb-img" />
+              <img src="/images/opt/navy-blue-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Navy & Burgundy" role="listitem" data-img="/images/navy-burgundy product image.jpg" data-design="navy-burgundy">
-              <img src="/images/navy-burgundy product image.jpg" alt="" class="thumb-img" />
+              <img src="/images/opt/navy-burgundy-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Azure Teal" role="listitem" data-img="/images/azure-teal product image.jpg" data-design="azure-teal">
-              <img src="/images/azure-teal product image.jpg" alt="" class="thumb-img" />
+              <img src="/images/opt/azure-teal-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Burgundy" role="listitem" data-img="/images/burgundy product image.jpg" data-design="burgundy">
-              <img src="/images/burgundy product image.jpg" alt="" class="thumb-img" />
+              <img src="/images/opt/burgundy-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
             <button class="gallery-thumb" aria-label="View: Blue" role="listitem" data-img="/images/blue product image.jpg" data-design="blue">
-              <img src="/images/blue product image.jpg" alt="" class="thumb-img" />
+              <img src="/images/opt/blue-product-image-600.webp" alt="" class="thumb-img" loading="lazy" />
             </button>
           </div>
           <div class="gallery-display" id="galleryDisplay">
-            <img src="/images/nude product image v2.jpg" alt="Noble Steed by Velvet &amp; Valor" class="gallery-main-img" id="galleryMainImg" />
+            <img src="/images/opt/nude-product-image-v2-full.webp" alt="Noble Steed by Velvet &amp; Valor" class="gallery-main-img" id="galleryMainImg" />
           </div>
         </div>
 
@@ -613,7 +616,7 @@
           </div>
 
           <div class="details-image">
-            <img src="/images/nude product image v2.jpg" alt="Noble Steed case detail" loading="lazy" id="detailSectionImg" />
+            <img src="/images/opt/nude-product-image-v2-full.webp" alt="Noble Steed case detail" loading="lazy" id="detailSectionImg" />
           </div>
 
         </div>

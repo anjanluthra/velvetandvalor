@@ -173,6 +173,13 @@
   }
   form.addEventListener('change', () => { hideError(); render(); });
 
+  // Menu links (?piece=grand-prix / centre-line) arrive with that print chosen.
+  try {
+    const want = new URLSearchParams(location.search).get('piece');
+    const r = want && form.querySelector('input[name="piece"][value="' + want.replace(/[^a-z-]/g, '') + '"]');
+    if (r) r.checked = true;
+  } catch (e) {}
+
   // "Choose The Grand Prix" links in the collection section pick the piece.
   document.querySelectorAll('[data-choose]').forEach((a) => a.addEventListener('click', () => {
     const r = form.querySelector('input[name="piece"][value="' + a.getAttribute('data-choose') + '"]');

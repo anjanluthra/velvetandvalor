@@ -58,6 +58,36 @@
 
   if (!form) return;
 
+  /* ── 0. Reopen a saved bag from a reminder email ───────────
+     /checkout?resume=<token>&code=<promo> puts the bag back where the page
+     expects it, then reloads without the link's details in the address bar. */
+  const resumeToken = new URLSearchParams(window.location.search).get('resume') || '';
+  if (resumeToken) {
+    reopenBag(resumeToken);
+    return;
+  }
+
+  async function reopenBag(token) {
+    let res;
+    try {
+      submitBtn.disabled = true;
+      res = await fetch('/api/saved-cart?token=' + encodeURIComponent(token));
+      const data = await res.json();
+      if (!res.ok || !data.cart) throw new Error(data.error || 'expired');
+      sessionStorage.setItem('vvCheckoutCart', JSON.stringify(Object.assign({}, data.cart, { email: data.email || data.cart.email || '' })));
+      sessionStorage.setItem('vvCartToken', token);
+      const code = new URLSearchParams(window.location.search).get('code') || '';
+      if (/^[A-Za-z0-9_-]{1,40}$/.test(code)) sessionStorage.setItem('vvResumeCode', code);
+      window.location.replace('/checkout');
+    } catch (e) {
+      if (res && res.status === 410) {
+        showFatalError('You have already paid for this order.', 'Check your inbox for the confirmation, or email info@velvet-valor.com and we will help.');
+      } else {
+        showFatalError('We could not reopen that bag.', 'The link may have expired. Everything is still in the shop.');
+      }
+    }
+  }
+
   /* ── 1. Read cart from sessionStorage ──────────────────────
      Buy Now handlers put the cart payload here right before
      redirecting to /checkout. Falls back to querystring for
@@ -287,6 +317,7 @@
   let stripe, elements, addressElement, paymentElement;
   let totalCents = 0;
   let currentPromoCode = ''; // '' = none applied
+  try { currentPromoCode = sessionStorage.getItem('vvResumeCode') || ''; } catch (e) {}
 
   /* ── Print shipping follows the delivery country ───────────
      Commission prints cost different amounts to ship by region. The
@@ -301,6 +332,40 @@
   let currentPiId = '';
   let shippingUpdate = null;   // in-flight update promise
   let shipTimer = null;
+
+  /* ── Remember the bag once we know who it belongs to ───────
+     Lets us email a link back to it if they leave before paying. Quiet by
+     design: a failure here must never get in the way of paying. */
+  const optOutInput = document.getElementById('checkoutOptOut');
+  let savedKey = '';
+  function saveContact() {
+    const email = (emailInput.value || '').trim();
+    if (!currentPiId || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return Promise.resolve();
+    const optOut = !!(optOutInput && optOutInput.checked);
+    const key = [currentPiId, email.toLowerCase(), optOut].join('|');
+    if (key === savedKey) return Promise.resolve();
+    savedKey = key;
+    let token = '';
+    try { token = sessionStorage.getItem('vvCartToken') || ''; } catch (e) {}
+    return fetch('/api/save-contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ payment_intent_id: currentPiId, email, opt_out: optOut, token, cart }),
+    }).then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))).then((d) => {
+      try {
+        if (d.token) sessionStorage.setItem('vvCartToken', d.token);
+        else if (optOut) sessionStorage.removeItem('vvCartToken');
+      } catch (e) {}
+    }).catch((e) => {
+      if (savedKey === key) savedKey = '';
+      console.warn('Could not save the bag:', e && e.message);
+    });
+  }
+  if (emailInput) {
+    emailInput.addEventListener('change', saveContact);
+    emailInput.addEventListener('blur', saveContact);
+  }
+  if (optOutInput) optOutInput.addEventListener('change', saveContact);
 
   function applyPricing(pi) {
     totalCents = pi.amount;
@@ -383,6 +448,18 @@
       if (typeof pi.shipping === 'number') setText('summaryShipping', fmt(pi.shipping, pi.currency));
       setText('summaryTotal', fmt(totalCents, pi.currency));
       submitPriceEl.textContent = fmt(totalCents, pi.currency);
+
+      if (currentPromoCode) {
+        // Code carried over from a reminder email.
+        if (pi.promo_applied) {
+          if (promoInput) promoInput.value = pi.promo_code;
+          setPromoStatus('Code applied — ' + fmt(pi.discount_cents, pi.currency) + ' off', 'ok');
+        } else {
+          currentPromoCode = '';
+        }
+      }
+      saveContact(); // the custom form already gave us their email
+      (window.vvEvents = window.vvEvents || []).push(['begin_checkout', { value: totalCents / 100, currency: String(pi.currency || 'usd').toUpperCase() }]);
 
       // Mount Stripe Elements
       elements = stripe.elements({
@@ -505,6 +582,7 @@
       setText('summaryTotal', fmt(totalCents, pi.currency));
       submitPriceEl.textContent = fmt(totalCents, pi.currency);
       setPromoStatus('Code applied — ' + fmt(pi.discount_cents, pi.currency) + ' off', 'ok');
+      saveContact();
 
       // Rebuild the Elements against the new client_secret. The Payment
       // Element remount means wallets refresh to the new amount; the
@@ -612,6 +690,8 @@
         return;
       }
     }
+    // Their email choice belongs on the order; don't hold payment up for it.
+    await Promise.race([saveContact(), new Promise((r) => setTimeout(r, 2500))]);
     const returnUrl = window.location.origin + '/order-success?payment_intent=' + encodeURIComponent(piId);
 
     const { error } = await stripe.confirmPayment({

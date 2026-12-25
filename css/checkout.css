@@ -97,6 +97,10 @@
 #checkoutEmail::placeholder { color: rgba(255, 255, 255, 0.35); }
 
 /* How did you hear about us? (required) */
+.checkout-email-note { margin: 10px 0 0; font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.5; color: rgba(255, 255, 255, 0.72); }
+.checkout-optout { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-sans); font-size: 0.9375rem; color: var(--cream, #FFFFFF); cursor: pointer; }
+.checkout-optout input { width: 20px; height: 20px; margin: 0; accent-color: #1A9090; }
+
 .checkout-source { border: 0; margin: 22px 0 0; padding: 0; min-width: 0; }
 .checkout-source legend { padding: 0; }
 .checkout-source-options { display: flex; flex-wrap: wrap; gap: 8px; }

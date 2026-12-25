@@ -125,6 +125,7 @@ async function handleCompleted(stripe, sessionId) {
   // sending "buy now" emails to someone who just bought. (The daily cron also
   // enforces this; doing it here closes the same-day gap.)
   try { await store.removeNewsletterFlow(to); } catch (e) { console.warn('stripe-webhook: flow exit failed:', e && e.message); }
+  try { await store.deleteCartsFor({ email: to }); } catch (e) { console.warn('stripe-webhook: saved bag cleanup failed:', e && e.message); }
 
   await sendFounderWelcomeEmail({ to, name: details.name || '', product });
   console.log('stripe-webhook: welcome sent to', to, 'for', session.id);
@@ -187,6 +188,7 @@ async function handlePaymentIntent(stripe, paymentIntentId) {
   if (!to) return { skipped: 'no customer email', notified: true };
 
   try { await store.removeNewsletterFlow(to); } catch (e) { console.warn('stripe-webhook: flow exit failed:', e && e.message); }
+  try { await store.deleteCartsFor({ email: to, piId: pi.id }); } catch (e) { console.warn('stripe-webhook: saved bag cleanup failed:', e && e.message); }
 
   await sendFounderWelcomeEmail({ to, name, product });
   console.log('stripe-webhook: welcome sent to', to, 'for', pi.id);
@@ -207,6 +209,7 @@ async function handleExpired(stripe, sessionId) {
   const details = session.customer_details || {};
   const to = details.email || session.customer_email;
   if (!to) return { skipped: 'no email' };
+  if (await store.isUnsubscribed(to).catch(() => false)) return { skipped: 'unsubscribed' };
 
   const recoveryUrl =
     (session.after_expiration && session.after_expiration.recovery && session.after_expiration.recovery.url) || '';

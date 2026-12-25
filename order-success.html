@@ -275,6 +275,19 @@
           if (window.vvCart && typeof window.vvCart.clear === 'function') {
             try { window.vvCart.clear(); } catch (e) {}
           }
+          // Tell analytics about the sale, once per order.
+          try {
+            var saleId = paymentIntentId || sessionId;
+            if (data.paid && data.total && localStorage.getItem('vvSaleSent') !== saleId) {
+              (window.vvEvents = window.vvEvents || []).push(['purchase', {
+                transaction_id: saleId,
+                value: data.total.value,
+                currency: data.currency,
+                items: [{ item_name: data.collection || 'Velvet & Valor order', item_variant: data.design || undefined, quantity: 1 }],
+              }]);
+              localStorage.setItem('vvSaleSent', saleId);
+            }
+          } catch (e) {}
           if (data.is_art_print) {
             setText('successShippingNote', 'Your Art of Partnership print is being prepared in the studio, and we will email you when it ships. If you chose a frame, we will be in touch by email to arrange it, with a quote covering the frame and its delivery.');
           }

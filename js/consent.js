@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'vv_cookie_consent_v1';
   var GA4_ID = 'G-HEE1L1XD1K';
-  var CLARITY_ID = 'z7awzknv2a';
+  var CLARITY_ID = 'wlcdwpd1dv';
 
   function getConsent() {
     try { return localStorage.getItem(STORAGE_KEY); }

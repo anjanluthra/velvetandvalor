@@ -63,4 +63,4 @@ async function overReplyLimit(email) {
   return (await bump(`vv:rl:em:${e}`, EMAIL_WINDOW_S)) > EMAIL_LIMIT;
 }
 
-module.exports = { checkSubmission, overReplyLimit, clientIp };
+module.exports = { checkSubmission, overReplyLimit, clientIp, bump };

@@ -229,7 +229,7 @@ async function sendShippedEmail({ to, name, product, deliveryDate }) {
  * `items` is an array of human-readable line descriptions. `discountCode`
  * is optional (Phase 2) — when present, a small offer block is shown.
  */
-function cartRecoveryHtml({ name, items, recoveryUrl, discountCode }) {
+function cartRecoveryHtml({ name, items, recoveryUrl, discountCode, email }) {
   const greeting = firstName(name) ? `Hi ${firstName(name)},` : 'Hello,';
   const list = (Array.isArray(items) ? items : []).filter(Boolean);
   const itemsBlock = list.length
@@ -244,51 +244,38 @@ function cartRecoveryHtml({ name, items, recoveryUrl, discountCode }) {
     : '';
   const cta = escapeHtml(recoveryUrl || `${SITE}/collections/iphone-cases`);
 
-  return `
-  <div style="margin:0;padding:0;background:#EFEAE1;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFEAE1;">
-      <tr><td align="center" style="padding:32px 16px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFDF9;border:1px solid #E4DDD0;border-radius:16px;overflow:hidden;">
-          <tr><td style="background:#071428;padding:26px 32px;text-align:center;">
-            <img src="${SITE}/images/vv-logo.png" width="46" alt="Velvet &amp; Valor" style="display:inline-block;width:46px;height:auto;margin:0 0 12px;" />
-            <div style="font-family:Georgia,'Times New Roman',serif;color:#ffffff;font-size:19px;letter-spacing:0.1em;">VELVET &amp; VALOR</div>
-            <div style="font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:#7FCDCD;margin-top:8px;">Your cart is waiting</div>
-          </td></tr>
-          <tr><td style="padding:38px 36px 28px;font-family:Georgia,'Times New Roman',serif;color:#2A2A28;">
-            <p style="font-size:17px;line-height:1.7;margin:0 0 18px;">${greeting}</p>
-            <p style="font-size:16px;line-height:1.85;margin:0 0 22px;color:#3A3A37;">
-              You left something behind &mdash; it's still here, just waiting for you. We've kept your selection ready so you can pick up right where you left off.
-            </p>
-            ${itemsBlock}
-            ${offerBlock}
-            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 26px;"><tr>
-              <td style="background:#1A9090;border-radius:8px;">
-                <a href="${cta}" style="display:inline-block;padding:14px 30px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#04211F;text-decoration:none;letter-spacing:0.02em;">Complete your order</a>
-              </td>
-            </tr></table>
-            <p style="font-size:14px;line-height:1.8;margin:0;color:#6A6258;">
-              No rush &mdash; and if you have any questions, just reply to this email and we'll be glad to help.
-            </p>
-          </td></tr>
-          <tr><td style="padding:22px 36px 30px;border-top:1px solid #EDE6D9;text-align:center;font-family:Arial,sans-serif;">
-            <a href="${SITE}/our-story" style="color:#1A7A7A;text-decoration:none;font-size:12px;margin:0 10px;">Our Story</a>
-            <span style="color:#D8CFBF;">&middot;</span>
-            <a href="${SITE}/contact" style="color:#1A7A7A;text-decoration:none;font-size:12px;margin:0 10px;">Contact</a>
-            <p style="font-size:11px;color:#A89F90;margin:16px 0 0;line-height:1.6;">VELVET &amp; VALOR &mdash; an artist-led equestrian lifestyle brand.</p>
-          </td></tr>
-        </table>
-      </td></tr>
-    </table>
-  </div>`;
+  const inner = `
+    <p style="font-size:17px;line-height:1.7;margin:0 0 18px;">${greeting}</p>
+    <p style="font-size:16px;line-height:1.85;margin:0 0 22px;color:#3A3A37;">
+      You left something behind &mdash; it's still here, just waiting for you. We've kept your selection ready so you can pick up right where you left off.
+    </p>
+    ${itemsBlock}
+    ${offerBlock}
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 26px;"><tr>
+      <td style="background:#1A9090;border-radius:8px;">
+        <a href="${cta}" style="display:inline-block;padding:14px 30px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#04211F;text-decoration:none;letter-spacing:0.02em;">Complete your order</a>
+      </td>
+    </tr></table>
+    <p style="font-size:14px;line-height:1.8;margin:0;color:#6A6258;">
+      No rush &mdash; and if you have any questions, just reply to this email and we'll be glad to help.
+    </p>`;
+  return flowShell(
+    'Your cart is waiting',
+    discountCode ? `As a little nudge, here's 10% off with code ${discountCode}.` : "It's still here, just waiting for you.",
+    inner, unsubUrl(email || 'preview@velvet-valor.com'),
+    "You're receiving this because you started a checkout at velvet-valor.com.",
+  );
 }
 
-async function sendCartRecoveryEmail({ to, name, items, recoveryUrl, discountCode }) {
+async function sendCartRecoveryEmail({ to, name, items, recoveryUrl, discountCode, idempotencyKey }) {
   return sendEmail({
     to,
-    from: process.env.RESEND_FROM_KATE || 'Kate at Velvet & Valor <info@velvet-valor.com>',
-    replyTo: process.env.RESEND_REPLY_TO || 'info@velvet-valor.com',
+    from: FLOW_FROM,
+    replyTo: REPLY_TO,
     subject: discountCode ? 'A little something off your Velvet & Valor cart' : 'You left something behind at Velvet & Valor',
-    html: cartRecoveryHtml({ name, items, recoveryUrl, discountCode }),
+    html: cartRecoveryHtml({ name, items, recoveryUrl, discountCode, email: to }),
+    headers: unsubHeaders(to),
+    idempotencyKey,
   });
 }
 
@@ -448,6 +435,14 @@ const FLOW_URLS = {
   journal: `${SITE}/journal`,
 };
 
+/** One-click unsubscribe headers for every marketing email. */
+function unsubHeaders(to) {
+  return {
+    'List-Unsubscribe': `<mailto:${REPLY_TO}?subject=unsubscribe>, <${unsubUrl(to)}>`,
+    'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+  };
+}
+
 function flowButton(label, url) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr><td style="background:#1A9090;border-radius:8px;">
     <a href="${url}" style="display:inline-block;padding:14px 30px;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;color:#04211F;text-decoration:none;letter-spacing:0.02em;">${label}</a>
@@ -470,7 +465,7 @@ function reviewCard(quote, who) {
 
 /** Branded shell with the marketing-compliance footer (postal address,
  *  Instagram, one-click unsubscribe) + hidden preheader. */
-function flowShell(subtitle, preheader, inner, unsub) {
+function flowShell(subtitle, preheader, inner, unsub, reason = "You're receiving this because you signed up at velvet-valor.com.") {
   return `
   <div style="margin:0;padding:0;background:#EFEAE1;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#EFEAE1;font-size:1px;line-height:1px;">${escapeHtml(preheader)}</div>
@@ -493,7 +488,7 @@ function flowShell(subtitle, preheader, inner, unsub) {
             <a href="${INSTAGRAM}" style="color:#1A7A7A;text-decoration:none;font-size:12px;margin:0 8px;">Instagram</a>
             <p style="font-size:11px;color:#A89F90;margin:16px 0 0;line-height:1.7;">
               Velvet &amp; Valor &middot; ${escapeHtml(POSTAL)}<br>
-              You're receiving this because you signed up at velvet-valor.com.<br>
+              ${escapeHtml(reason)}<br>
               <a href="${unsub}" style="color:#A89F90;text-decoration:underline;">Unsubscribe</a>
             </p>
           </td></tr>
@@ -617,11 +612,106 @@ async function sendNewsletterFlowEmail({ to, name, n, code, seed }) {
     replyTo: REPLY_TO,
     subject: def.subject,
     html: flowShell(def.subtitle, def.preheader, def.inner, unsub),
-    headers: {
-      'List-Unsubscribe': `<mailto:${REPLY_TO}?subject=unsubscribe>, <${unsub}>`,
-      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-    },
+    headers: unsubHeaders(to),
     idempotencyKey: `nlflow:${n}:${String(to).toLowerCase()}:${seed || ''}`,
+  });
+}
+
+// ── Follow-ups for customers and commission enquiries ────────
+const COMEBACK_CODE = process.env.RECOVERY_DISCOUNT_CODE || 'COMEBACK10';
+const SIGN_OFF = `<p style="${PARA}margin-bottom:2px;">Kate</p><p style="font-family:Arial,sans-serif;font-size:12px;color:#8A8175;margin:0;">Kate Luthra, Founder &amp; Creative Director</p>`;
+const BOUGHT = "You're receiving this because you ordered from velvet-valor.com.";
+
+/**
+ * Build one follow-up. `flow`: review | second | winback | enquiry.
+ * `kind` is what they bought: case | custom | art | mixed.
+ */
+function customerFlowEmail(flow, { name, kind } = {}) {
+  const hi = `<p style="font-size:17px;line-height:1.7;margin:0 0 18px;color:#071428;">${firstName(name) ? `Hi ${firstName(name)},` : 'Hello,'}</p>`;
+  const a = (href, text) => `<a href="${href}" style="color:#1A7A7A;">${text}</a>`;
+  const art = kind === 'art';
+  const thing = art ? 'artwork' : kind === 'mixed' ? 'order' : 'case';
+
+  switch (flow) {
+    case 'review': return {
+      subtitle: 'How is it?',
+      subject: `How are you finding your ${thing}?`,
+      preheader: 'A line from you would mean a lot, and a photo even more.',
+      reason: BOUGHT,
+      inner: `${hi}
+        <p style="${PARA}">Your ${thing} should be with you by now. If it hasn't arrived, or something isn't right, reply to this email and I'll sort it out.</p>
+        <p style="${PARA}">If you love it, would you send me a line or two about it? And if you have a photo of it ${art ? 'on your wall' : 'out at the yard'}, I'd love to see that too.</p>
+        <p style="${PARA}">We won't share your words or your photo unless you tell us we can.</p>
+        ${flowButton('Reply to Kate', `mailto:${REPLY_TO}?subject=${encodeURIComponent(`My Velvet & Valor ${thing}`)}`)}
+        ${SIGN_OFF}`,
+    };
+    case 'second': return art || kind === 'mixed' ? {
+      subtitle: 'To carry',
+      subject: 'One to take to the yard',
+      preheader: 'Your horse, on the thing you pick up most.',
+      reason: BOUGHT,
+      inner: `${hi}
+        <p style="${PARA}">Your artwork stays on the wall. This one goes with you.</p>
+        <p style="${PARA}">Send us a photo of your horse and our artists will turn it into a portrait on a drop-tested, MagSafe case for iPhone 12 to 18. From $73.</p>
+        ${flowButton('Design your case', FLOW_URLS.custom)}
+        <p style="${PARA}">Or choose from ${a(FLOW_URLS.cases, 'our ready-made cases')}, from $40.</p>
+        ${SIGN_OFF}`,
+    } : {
+      subtitle: 'For your wall',
+      subject: 'Your horse, somewhere bigger than your phone',
+      preheader: 'We make wall art too.',
+      reason: BOUGHT,
+      inner: `${hi}
+        <p style="${PARA}">You know our cases. You may not know that we make art for your wall too.</p>
+        <p style="${PARA}">${a(`${SITE}/private-commissions`, '<strong>Private Commissions</strong>')} are one-of-one abstract portraits, composed from your own photo. From $265.</p>
+        <p style="${PARA}">${a(`${SITE}/art-of-partnership`, '<strong>The Art of Partnership</strong>')} is a pair of arena prints seen from above, which we can match to your horse's colouring. From $125.</p>
+        ${flowButton('See Private Commissions', `${SITE}/private-commissions`)}
+        ${SIGN_OFF}`,
+    };
+    case 'winback': return {
+      subtitle: 'It has been a while',
+      subject: `10% off, for coming back`,
+      preheader: `Use ${COMEBACK_CODE} on a case or wall art.`,
+      reason: BOUGHT,
+      inner: `${hi}
+        <p style="${PARA}">It's been a few months since your order. New phone, new horse, or a friend with a birthday coming up? Here's 10% off your next one.</p>
+        ${flowCodeBlock(COMEBACK_CODE)}
+        ${flowButton('Shop phone cases', FLOW_URLS.cases)}
+        <p style="${PARA}">It works on ${a(FLOW_URLS.custom, 'custom portraits')} and ${a(`${SITE}/private-commissions`, 'wall art')} too.</p>
+        ${SIGN_OFF}`,
+    };
+    case 'enquiry': return {
+      subtitle: 'Your portrait',
+      subject: 'Still thinking about a piece of your own?',
+      preheader: 'All we need to begin is a photo.',
+      reason: "You're receiving this because you wrote to us at velvet-valor.com.",
+      inner: `${hi}
+        <p style="${PARA}">You wrote to us a few days ago about having something made. If we're already talking, please ignore this.</p>
+        <p style="${PARA}">If you're still deciding, all we need to begin is one clear photo of your horse. You can have it as:</p>
+        <p style="${PARA}">${a(`${SITE}/private-commissions`, '<strong>A Private Commission</strong>')}, a one-of-one piece for your wall, from $265.<br>${a(FLOW_URLS.custom, '<strong>A custom portrait case</strong>')} for your iPhone, from $73.</p>
+        <p style="${PARA}">Not sure your photo will work? Reply with it and we'll tell you.</p>
+        ${flowButton('Start with your photo', `${SITE}/private-commissions`)}
+        ${SIGN_OFF}`,
+    };
+    default:
+      throw new Error(`customerFlowEmail: unknown flow ${flow}`);
+  }
+}
+
+function renderCustomerFlowEmail(flow, { name, kind, email } = {}) {
+  const def = customerFlowEmail(flow, { name, kind });
+  return flowShell(def.subtitle, def.preheader, def.inner, unsubUrl(email || 'preview@velvet-valor.com'), def.reason);
+}
+
+async function sendCustomerFlowEmail({ to, name, flow, kind, seed }) {
+  return sendEmail({
+    to,
+    from: FLOW_FROM,
+    replyTo: REPLY_TO,
+    subject: customerFlowEmail(flow, { name, kind }).subject,
+    html: renderCustomerFlowEmail(flow, { name, kind, email: to }),
+    headers: unsubHeaders(to),
+    idempotencyKey: `cust:${flow}:${seed}`,
   });
 }
 
@@ -645,4 +735,5 @@ module.exports = {
   sendSubmissionEmail, sendPurchaseNotification,
   sendContactAutoReply, sendNewsletterWelcome, sendWaitlistConfirmation, waitlistHtml, sendCustomerReply,
   welcomeFlowEmail, renderFlowEmail, sendNewsletterFlowEmail,
+  customerFlowEmail, renderCustomerFlowEmail, sendCustomerFlowEmail,
 };

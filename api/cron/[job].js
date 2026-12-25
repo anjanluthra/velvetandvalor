@@ -1,17 +1,18 @@
 /**
- * Single serverless function for both daily cron jobs.
+ * Single serverless function for all scheduled jobs.
  * Consolidated to stay within Vercel's per-deployment function limit
  * (Hobby allows 12; each non-underscore file under /api counts as one).
  * Handlers live in underscore-prefixed siblings (not routed individually).
  *
- * Scheduled from vercel.json as /api/cron/recover and /api/cron/newsletter.
+ * Scheduled from vercel.json: recover, newsletter and customers daily, carts
+ * hourly.
  * The legacy flat paths /api/cron-recover and /api/cron-newsletter are mapped
  * here by rewrites, so a manual trigger against either still works.
  *
  * Each handler enforces CRON_SECRET itself (Vercel sends it as
  * `Authorization: Bearer <secret>`), so auth is unchanged by this move.
  */
-// Static require() literals inside a thunk so Vercel's bundler traces both
+// Static require() literals inside a thunk so Vercel's bundler traces all
 // handlers; the try/catch keeps one bad module from taking out the other job.
 function safe(thunk) {
   try {
@@ -25,6 +26,8 @@ function safe(thunk) {
 const handlers = {
   newsletter: safe(() => require('./_newsletter')),
   recover: safe(() => require('./_recover')),
+  carts: safe(() => require('./_carts')),
+  customers: safe(() => require('./_customers')),
 };
 
 module.exports = async (req, res) => {
@@ -34,6 +37,6 @@ module.exports = async (req, res) => {
   return handler(req, res);
 };
 
-// Both jobs page through Stripe and send email; the 10s default is tight for a
+// These jobs page through Stripe and send email; the 10s default is tight for a
 // full subscriber walk. 60s is the Vercel Hobby ceiling.
 module.exports.config = { maxDuration: 60 };

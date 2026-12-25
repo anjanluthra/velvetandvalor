@@ -14,7 +14,7 @@
   <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/playfair-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/style.css?v=v2026-07-13" />
-  <link rel="stylesheet" href="/css/checkout.css?v=2026-12-10-src" />
+  <link rel="stylesheet" href="/css/checkout.css?v=2026-12-25-resume" />
 
   <!-- Cookie consent + conditional analytics -->
   <script src="/js/consent.js" defer></script>
@@ -56,7 +56,9 @@
           <div class="checkout-section">
             <h2 class="checkout-section-title">Contact</h2>
             <label class="checkout-label" for="checkoutEmail">Email <span class="req">*</span></label>
-            <input type="email" id="checkoutEmail" name="email" required autocomplete="email" placeholder="you@example.com" />
+            <input type="email" id="checkoutEmail" name="email" required autocomplete="email" placeholder="you@example.com" aria-describedby="checkoutEmailNote" />
+            <p class="checkout-email-note" id="checkoutEmailNote">For your order updates, a reminder if you leave before paying, and the occasional note from us.</p>
+            <label class="checkout-optout"><input type="checkbox" id="checkoutOptOut" /><span>Order updates only, please</span></label>
 
             <fieldset class="checkout-source" id="checkoutSource">
               <legend class="checkout-label" id="checkoutSourceLabel">How did you hear about us? <span class="req">*</span></legend>
@@ -165,6 +167,6 @@
     </div>
   </main>
 
-  <script src="/js/checkout.js?v=2026-12-15-frame"></script>
+  <script src="/js/checkout.js?v=2026-12-25-resume"></script>
 </body>
 </html>

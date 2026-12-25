@@ -150,6 +150,65 @@ async function isUnsubscribed(email) {
   return r === 1 || r === '1';
 }
 
+// ── Unfinished checkouts (reminder emails + resume links) ───────
+const CARTS_KEY = 'vv:carts'; // Redis hash: field=token, value=JSON record
+
+function parseHash(flat) {
+  const out = [];
+  if (Array.isArray(flat)) {
+    for (let i = 0; i < flat.length; i += 2) {
+      try { out.push([flat[i], JSON.parse(flat[i + 1])]); } catch { /* skip malformed */ }
+    }
+  }
+  return out;
+}
+
+async function putCart(rec) {
+  await cmd(['HSET', CARTS_KEY, rec.token, JSON.stringify(rec)]);
+}
+
+async function getCart(token) {
+  const v = await cmd(['HGET', CARTS_KEY, String(token)]);
+  if (!v) return null;
+  try { return JSON.parse(v); } catch { return null; }
+}
+
+async function deleteCart(token) {
+  await cmd(['HDEL', CARTS_KEY, String(token)]);
+}
+
+async function listCarts() {
+  return parseHash(await cmd(['HGETALL', CARTS_KEY])).map(([, v]) => v);
+}
+
+/** Forget every saved bag for someone who has just bought. */
+async function deleteCartsFor({ email, piId }) {
+  const e = lc(email);
+  for (const c of await listCarts()) {
+    if ((e && c.email === e) || (piId && c.piId === piId)) await deleteCart(c.token);
+  }
+}
+
+// ── Customer follow-ups: what each person has been sent ─────────
+const CUSTOMERS_KEY = 'vv:cust-flow'; // Redis hash: field=email(lc), value=JSON state
+
+async function listCustomerStates() {
+  return new Map(parseHash(await cmd(['HGETALL', CUSTOMERS_KEY])));
+}
+
+async function putCustomerState(email, state) {
+  await cmd(['HSET', CUSTOMERS_KEY, lc(email), JSON.stringify(state)]);
+}
+
+/** Take a one-time claim on a send. False if someone already has it. */
+async function claim(key, value, ttlSeconds) {
+  return (await cmd(['SET', key, String(value), 'NX', 'EX', String(ttlSeconds)])) === 'OK';
+}
+
+async function release(key) {
+  await cmd(['DEL', key]);
+}
+
 // ── Product catalog (collections + colourways + photos) ─────────
 const CATALOG_KEY = 'vv:catalog';
 
@@ -183,6 +242,15 @@ module.exports = {
   listNewsletterFlows,
   addUnsubscribe,
   isUnsubscribed,
+  putCart,
+  getCart,
+  deleteCart,
+  listCarts,
+  deleteCartsFor,
+  listCustomerStates,
+  putCustomerState,
+  claim,
+  release,
   getCatalog,
   putCatalog,
 };

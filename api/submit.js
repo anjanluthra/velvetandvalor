@@ -94,7 +94,7 @@ async function startWelcomeFlow(entry) {
 
 function unsubscribePage(ok) {
   const msg = ok
-    ? "You've been unsubscribed. You won't receive any further newsletter emails from us."
+    ? "You've been unsubscribed. You won't receive any more marketing emails from us. We'll still email you about any order you place."
     : 'This unsubscribe link is invalid or has expired. If you keep receiving emails, just reply and we’ll remove you.';
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Velvet &amp; Valor</title></head>

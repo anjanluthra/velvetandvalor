@@ -9,7 +9,7 @@
  *
  * Exit rules (subscriber removed from the flow, no further sends):
  *   - they unsubscribed (KV suppression set), or
- *   - they completed a Stripe checkout since enrolling (don't keep selling), or
+ *   - they paid for an order in the last 14 days, on either checkout (don't keep selling), or
  *   - Email 6 has been sent (flow complete → they stay on the regular list).
  *
  * Env: STRIPE_SECRET_KEY, RESEND_API_KEY, KV_REST_API_URL/TOKEN.
@@ -18,6 +18,7 @@
 const Stripe = require('stripe');
 const store = require('../admin/_store');
 const { sendNewsletterFlowEmail } = require('../admin/_email');
+const { paidOrders } = require('./_paid');
 
 const DAY = 86400000;
 // Day offset at which each email becomes due, keyed by email number.
@@ -44,9 +45,8 @@ module.exports = async (req, res) => {
     try {
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
       const createdGte = Math.floor((now - LOOKBACK_DAYS * DAY) / 1000);
-      for await (const s of stripe.checkout.sessions.list({ status: 'complete', created: { gte: createdGte }, limit: 100 })) {
-        const em = (s.customer_details && s.customer_details.email) || s.customer_email;
-        if (em) paidEmails.add(em.toLowerCase());
+      for (const o of await paidOrders(stripe, createdGte * 1000)) {
+        if (o.email) paidEmails.add(o.email);
       }
     } catch (e) {
       console.warn('cron-newsletter: purchase lookup failed, continuing without exit-on-purchase:', e && e.message);

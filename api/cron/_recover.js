@@ -1,6 +1,9 @@
 /**
  * Cart-recovery Phase 2 — daily discount follow-up.
  *
+ * For the hosted Stripe checkout. The on-domain checkout's reminders live in
+ * _carts.js.
+ *
  * Runs once a day (Vercel cron). Finds checkout sessions that were already
  * sent the Phase-1 reminder (metadata.recovery_stage === 'reminded') ~a day
  * ago, are still unpaid, and whose customer hasn't since purchased — then
@@ -13,7 +16,10 @@
  * as `Authorization: Bearer <CRON_SECRET>` — enforced here when set).
  */
 const Stripe = require('stripe');
+const store = require('../admin/_store');
 const { sendCartRecoveryEmail } = require('../admin/_email');
+const { paidOrders } = require('./_paid');
+const { runCarts } = require('./_carts');
 
 const DISCOUNT_CODE = process.env.RECOVERY_DISCOUNT_CODE || 'COMEBACK10';
 const MIN_AGE_MS = 18 * 60 * 60 * 1000; // wait ~a day after the reminder
@@ -45,9 +51,10 @@ module.exports = async (req, res) => {
     // Suppression set: emails that paid recently + carts that were recovered.
     const paidEmails = new Set();
     const recoveredFrom = new Set();
+    for (const o of await paidOrders(stripe, createdGte * 1000)) {
+      if (o.email) paidEmails.add(o.email);
+    }
     for await (const s of stripe.checkout.sessions.list({ status: 'complete', created: { gte: createdGte }, limit: 100 })) {
-      const em = (s.customer_details && s.customer_details.email) || s.customer_email;
-      if (em) paidEmails.add(em.toLowerCase());
       if (s.recovered_from) recoveredFrom.add(s.recovered_from);
     }
 
@@ -61,6 +68,7 @@ module.exports = async (req, res) => {
       const email = (s.customer_details && s.customer_details.email) || s.customer_email;
       if (!email) { skipped++; continue; }
       if (paidEmails.has(email.toLowerCase()) || recoveredFrom.has(s.id)) { skipped++; continue; } // already bought
+      if (await store.isUnsubscribed(email)) { skipped++; continue; }
 
       const full = await stripe.checkout.sessions.retrieve(s.id, { expand: ['line_items.data.price.product'] });
       const recoveryUrl =
@@ -85,7 +93,12 @@ module.exports = async (req, res) => {
       console.log('cron-recover: discount sent to', email, 'for', s.id);
     }
 
-    return res.status(200).json({ ok: true, scanned, sent, skipped });
+    // Bags from the on-domain checkout normally go out hourly; this daily pass
+    // catches them if the hourly schedule is ever off.
+    let carts = null;
+    try { carts = await runCarts({ stripe }); } catch (e) { console.error('cron-recover: carts pass failed:', e && e.message); }
+
+    return res.status(200).json({ ok: true, scanned, sent, skipped, carts });
   } catch (err) {
     console.error('cron-recover error:', err && err.message);
     return res.status(500).json({ error: 'cron failed' });

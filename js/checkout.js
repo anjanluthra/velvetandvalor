@@ -459,6 +459,7 @@
         }
       }
       saveContact(); // the custom form already gave us their email
+      (window.vvEvents = window.vvEvents || []).push(['begin_checkout', { value: totalCents / 100, currency: String(pi.currency || 'usd').toUpperCase() }]);
 
       // Mount Stripe Elements
       elements = stripe.elements({

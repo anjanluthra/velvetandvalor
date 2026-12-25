@@ -30,7 +30,21 @@
     window.gtag = gtag;
     gtag('js', new Date());
     gtag('config', GA4_ID);
+    events.splice(0).forEach(send);
   }
+
+  /* ── Shop events (add to bag, checkout, purchase) ─────────────
+     Pages do (window.vvEvents = window.vvEvents || []).push([name, params]).
+     Events wait in the page until the visitor accepts cookies, and are lost
+     with the page if they never do. No names, emails or addresses. */
+  var events = window.vvEvents || [];
+  window.vvEvents = events;
+  function send(ev) { window.gtag('event', ev[0], ev[1] || {}); }
+  events.push = function (ev) {
+    if (window.__vvGa4Loaded) send(ev);
+    else if (events.length < 30) Array.prototype.push.call(events, ev);
+    return events.length;
+  };
 
   function loadClarity() {
     if (window.__vvClarityLoaded) return;
@@ -42,6 +56,9 @@
       y = l.getElementsByTagName(r)[0];
       y.parentNode.insertBefore(t, y);
     })(window, document, 'clarity', 'script', CLARITY_ID);
+    // Without this Clarity keeps no cookie for UK, EU and Swiss visitors and
+    // counts each page they open as a new person.
+    window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
   }
 
   function loadTrackers() {

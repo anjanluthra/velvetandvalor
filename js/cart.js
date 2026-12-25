@@ -55,6 +55,11 @@
 
   function add(item) {
     if (!item || !item.collectionId) return;
+    (window.vvEvents = window.vvEvents || []).push(['add_to_cart', {
+      value: (item.unitAmountCents || 0) * clampQty(item.qty || 1) / 100,
+      currency: 'USD',
+      items: [{ item_id: item.collectionId, item_name: item.name || item.collectionId, item_variant: item.design || undefined, price: (item.unitAmountCents || 0) / 100, quantity: clampQty(item.qty || 1) }],
+    }]);
     var arr = read();
     var sku = skuOf(item);
     var found = null;
